@@ -1,0 +1,954 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Teo</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#6e1233">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Teo">
+<link rel="icon" type="image/png" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@800;900&family=Manrope:wght@400;600;700;800&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f7e6ec,#1a0d14);--ink:light-dark(#2b0d1c,#f9eaf0);--mute:light-dark(#7a5466,#c9a4b4);--panel:light-dark(#fffafc,#28131e);--line:light-dark(#efcbd8,#4a2535);--wine:#6e1233;--act:light-dark(#6e1233,#f39abb);--pink:#e2578c;--soft:light-dark(#f8d2df,#6a2945);--art:#a77be6;--gold:#e3ae45;--red:#e0262f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{margin:0;line-height:1.1}h2{font-size:21px;font-weight:800}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 18px;border-radius:999px;border:1.5px solid var(--line);background:var(--panel);font-weight:700;text-decoration:none;color:var(--ink);text-align:center}
+.btn.main{background:var(--wine);border-color:var(--wine);color:#fff}.btn.hot{background:var(--red);border-color:var(--red);color:#fff}.btn.big{min-height:56px;font-size:17px;width:100%}
+.wrap{max-width:1100px;margin:0 auto;padding:0 16px}.muted{color:var(--mute)}.small{font-size:14px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--wine);color:#fff}
+header .wrap{display:flex;align-items:center;gap:12px;padding-block:12px}
+.logo{font:900 28px/1 Archivo,sans-serif;letter-spacing:.08em}.logo small{display:block;font:600 13px/1.4 Manrope,sans-serif;letter-spacing:0;opacity:.8;margin-top:3px}
+#status{margin-left:auto;font-size:13px;background:rgba(255,255,255,.16);padding:6px 12px;border-radius:999px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:60%}
+.samplebar{background:var(--gold);color:#2b0d1c;font-weight:700;font-size:14px}
+.samplebar .wrap{display:flex;align-items:center;gap:10px;padding-block:6px}
+.samplebar button{margin-left:auto;border:0;background:#2b0d1c;color:#fff;border-radius:999px;min-height:44px;padding:0 14px;font-weight:700}
+.bnav{position:fixed;left:0;right:0;bottom:0;z-index:15;background:var(--panel);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
+.bnav a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 2px 10px;font-size:13px;font-weight:700;color:var(--mute);text-decoration:none;min-height:60px;position:relative}
+.bnav svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.bnav a[aria-current=page]{color:var(--act)}
+.bnav .n{position:absolute;top:4px;left:calc(50% + 6px);background:var(--red);color:#fff;font-size:13px;line-height:20px;min-width:20px;text-align:center;border-radius:999px;padding:0 5px}
+@media(min-width:900px){.bnav{position:sticky;top:0;bottom:auto;display:flex;justify-content:center;gap:6px;border-top:0;border-bottom:1px solid var(--line);background:var(--bg);padding:8px}
+ .bnav a{flex-direction:row;gap:8px;font-size:15px;padding:0 16px;min-height:46px;align-items:center;border-radius:999px;color:var(--ink)}
+ .bnav a[aria-current=page]{background:var(--ink);color:var(--bg)}.bnav svg{width:20px;height:20px}.bnav .n{position:static;margin-left:2px}}
+</style>
+<header><div class="wrap"><a class="logo" href="#home">TEO<small>Nail Studio</small></a><div id="status">Connecting…</div><a class="gear" href="#salon" aria-label="Settings"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></a></div></header>
+<div class="samplebar" id="samplebar" hidden><div class="wrap">Sample clients, for trying things out<button data-act="clearSample">Remove</button></div></div>
+<div class="topbar" id="topbar" hidden><div class="wrap"><span id="topback"></span><a class="back" href="#home"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>Home</a></div></div>
+
+<style>
+main{padding-block:16px 70px}
+.view{display:none}.view.on{display:block}
+.head{margin-bottom:14px}.head h1{font-size:clamp(30px,7vw,42px);font-weight:800;letter-spacing:-.01em}.head p{margin:4px 0 0}
+.grid2{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px}@media(max-width:860px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:16px}
+.sec{margin-top:22px}.sec>h2,.sec0>h2{margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.list{display:grid;gap:8px}
+.empty{padding:14px;border:1.5px dashed var(--line);border-radius:16px;color:var(--mute)}
+.chip{display:inline-block;font-size:13px;font-weight:700;border-radius:999px;padding:3px 10px;white-space:nowrap;background:var(--soft);color:var(--ink)}
+.chip.red{background:var(--red);color:#fff}.chip.art{background:var(--art);color:#fff}.chip.gold{background:var(--gold);color:#2b0d1c}.chip.ink{background:var(--ink);color:var(--bg)}
+.chips3{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:16px}@media(max-width:700px){.chips3{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.chips3>*{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:10px 12px;font-size:14px;font-weight:600;color:var(--mute);text-decoration:none;line-height:1.25}
+.chips3 b{display:block;font:800 26px/1.1 Manrope,sans-serif;color:var(--ink)}
+.chips3 .hot{background:var(--red);border-color:var(--red);color:#fff}.chips3 .hot b{color:#fff}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.row{display:flex;align-items:stretch;background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.rowmain{flex:1;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;padding:10px 12px;border:0;background:none;text-align:left;min-height:60px}
+.rowmain .who{flex:1 1 170px}.rowmain .who b{display:block}.rowmain .who span{font-size:14px;color:var(--mute)}
+.rowmain .tm{font-weight:800;width:52px;flex:none}
+.rowside{flex:none;min-width:72px;border:0;border-left:1px solid var(--line);background:var(--soft);font-weight:800;color:var(--ink);padding:0 10px}
+.rowside.go{background:var(--wine);color:#fff;border-left-color:var(--wine)}
+.mini{display:inline-flex;gap:2px;vertical-align:-1px}.mini i{width:7px;height:10px;border-radius:50% 50% 2px 2px/60% 60% 2px 2px;background:var(--line)}.mini i.on{background:var(--pink)}.mini i.a{background:var(--art)}
+.search{width:100%;min-height:50px;border-radius:14px;border:1.5px solid var(--line);background:var(--panel);padding:0 14px;font-size:16px}
+</style>
+
+<style>
+.setup{background:var(--panel);border:2px solid var(--pink);border-radius:22px;padding:16px;margin-bottom:18px}
+.setup .sh{display:flex;align-items:center;gap:10px}.setup .sh h2{flex:1}
+.setup .x{border:0;background:none;color:var(--mute);font-weight:700;min-height:44px;padding:0 6px}
+.pbar{height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin:10px 0 6px}.pbar i{display:block;height:100%;background:var(--pink)}
+.setup ol{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.setup li{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:8px 0;border-bottom:1px solid var(--line)}.setup li:last-child{border:0}
+.setup .tick{width:26px;height:26px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-weight:800;flex:none;color:#fff}
+.setup li.done .tick{background:var(--pink);border-color:var(--pink)}.setup li.done .tt{color:var(--mute);text-decoration:line-through}
+.setup .tt{flex:1 1 180px;font-weight:600}.setup li.done .tt span{display:none}.setup .btn{min-height:44px;padding:0 14px;font-size:14px}
+.hero{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:16px}
+.hh{display:flex;align-items:center;gap:12px;margin-bottom:14px}.hh .time{font:800 30px/1 Manrope,sans-serif}
+.hh div{flex:1}.hh b{display:block;font-size:19px}.hh div span{color:var(--mute);font-size:14px}
+.ck{position:relative;margin-top:10px}
+#ckres{position:absolute;left:0;right:0;top:54px;z-index:6;display:none;background:var(--panel);border:1px solid var(--line);border-radius:14px;max-height:300px;overflow:auto;box-shadow:0 14px 30px rgba(0,0,0,.18)}
+#ckres button{display:flex;width:100%;gap:10px;align-items:center;min-height:52px;padding:6px 14px;border:0;background:none;text-align:left;border-bottom:1px solid var(--line)}
+.lcard{position:relative;background:#fbf6f8;color:#3a0a1f;border-radius:20px;padding:18px 18px 14px;box-shadow:0 16px 36px rgba(110,18,51,.2);max-width:520px;width:100%}
+.lc-top{display:flex;justify-content:space-between;gap:10px}
+.lc-name{font:900 clamp(28px,7vw,38px)/1 Archivo,sans-serif;letter-spacing:.12em;color:#7a1239}
+.lc-sub,.lc-count,.lc-foot,.lc-lab{font:500 13px/1.3 "IBM Plex Mono",monospace;letter-spacing:.14em;color:#8b6a78}
+.lc-count b{color:#3a0a1f;font-weight:500}
+.lc-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px 8px;margin:16px 0 12px;justify-items:center}
+.slot{display:flex;flex-direction:column;align-items:center;gap:2px;width:100%}.slot svg{width:min(40px,100%);height:auto}
+.lc-lab{font-size:13px;height:16px;letter-spacing:.08em}.slot.art .lc-lab{color:var(--art)}.slot.free .lc-lab{color:#b7861f}
+.lc-foot{display:flex;justify-content:space-between;gap:8px}
+.plus2{position:absolute;right:18px;top:46px;background:var(--red);color:#fff;font:800 13px/1 Manrope,sans-serif;padding:5px 10px;border-radius:999px;transform:rotate(-4deg)}
+.slot.pop svg{animation:pop .5s ease}@keyframes pop{0%{transform:scale(.4)}60%{transform:scale(1.2)}100%{transform:scale(1)}}
+</style>
+<style>
+.logo{color:#fff;text-decoration:none}
+.gear{display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:rgba(255,255,255,.16);color:#fff;flex:none}
+.gear svg,.back svg,.tile svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.gear svg{width:24px;height:24px}
+.topbar{background:var(--bg);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:12}.topbar .wrap{padding-block:8px;display:flex;align-items:center;gap:10px}#topback:not(:empty)+.back{margin-left:auto}
+.back{display:inline-flex;align-items:center;gap:8px;min-height:50px;padding:0 20px 0 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--panel);font-weight:800;font-size:17px;color:var(--ink);text-decoration:none}
+.back svg{width:22px;height:22px}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:6px 0 24px}@media(min-width:900px){.tiles{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.tile{position:relative;display:flex;flex-direction:column;justify-content:space-between;gap:16px;min-height:156px;padding:18px;border-radius:26px;text-decoration:none;color:#fff;box-shadow:0 10px 24px rgba(110,18,51,.16)}
+.tile svg{width:46px;height:46px}.tile b{display:block;font-size:23px;line-height:1.1}.tile span{font-size:15px;opacity:.92}
+.t1{background:var(--pink)}.t2{background:var(--wine)}.t3{background:var(--red)}
+.t3.zero,.t4{background:var(--panel);color:var(--ink);border:1.5px solid var(--line);box-shadow:none}
+.badge{position:absolute;top:14px;right:14px;min-width:46px;height:46px;border-radius:23px;background:#fff;color:var(--red);font:800 25px/46px Manrope,sans-serif;text-align:center;padding:0 10px}
+.appt{display:flex;align-items:center;gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:10px 10px 10px 16px;min-height:76px}
+.appt .tm{font:800 22px/1 Manrope,sans-serif;width:62px;flex:none}.appt .who{flex:1}.appt .who b{display:block;font-size:18px}.appt .who span{color:var(--mute);font-size:15px}
+.here{min-height:56px;padding:0 20px;border-radius:999px;border:0;background:var(--wine);color:#fff;font-weight:800;font-size:17px;flex:none}
+.here.lite{background:var(--soft);color:var(--ink)}.okd{font-weight:800;color:var(--mute);padding:0 12px;flex:none}
+.bigq{font-size:clamp(28px,8vw,40px);font-weight:800;line-height:1.1;margin:6px 0 16px}
+.big.search{min-height:62px;font-size:19px;border-radius:18px;margin-bottom:12px}
+.pickl{display:grid;gap:8px}
+.pick{display:flex;align-items:center;gap:14px;min-height:70px;width:100%;padding:8px 16px;border-radius:20px;border:1.5px solid var(--line);background:var(--panel);text-align:left;font-size:18px;color:var(--ink)}
+.pick .av{width:48px;height:48px;border-radius:50%;background:var(--soft);display:grid;place-items:center;font-weight:800;flex:none}
+.pick.newc{border-style:dashed;margin-bottom:8px}.pick.newc .av{background:var(--pink);color:#fff;font-size:26px}
+.pick .who{flex:1}.pick .who b{display:block}.pick .who span{font-size:15px;color:var(--mute)}
+.grp{font-size:16px;color:var(--mute);margin:16px 0 8px;font-weight:800}
+.col{display:grid;gap:12px;margin-top:18px}
+.hugebtn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:72px;border-radius:24px;border:0;font-weight:800;font-size:21px;background:var(--wine);color:#fff;text-decoration:none;text-align:center;padding:0 16px}
+.hugebtn.pinkb{background:var(--pink)}.hugebtn.ghost{background:var(--panel);color:var(--ink);border:1.5px solid var(--line);min-height:62px;font-size:18px}
+.yay{text-align:center}.yay .tk{width:86px;height:86px;border-radius:50%;background:var(--pink);color:#fff;display:grid;place-items:center;margin:4px auto 10px;font:800 46px/1 Manrope,sans-serif}
+.gift{background:var(--gold);color:#2b0d1c;border-radius:20px;padding:12px 12px 12px 18px;font-weight:800;font-size:18px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px}.gift span{flex:1 1 160px}
+.daygrid,.timegrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.dayb,.timeb{min-height:78px;border-radius:20px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);font-weight:800;font-size:19px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px}
+.dayb span,.timeb span{font-size:13px;font-weight:700;color:var(--mute)}
+.dayb.usual,.timeb.usual{border:3px solid var(--pink)}.dayb:disabled{opacity:.4}
+.bubble{background:#dcf8c6;color:#111;border-radius:20px 20px 20px 6px;padding:14px 16px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:17px;line-height:1.45}
+.kind{color:var(--mute);font-weight:700;margin:-8px 0 14px}
+.links{display:flex;gap:10px;flex-wrap:wrap;margin-top:26px}
+.summary{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:16px 18px;font-size:19px}.summary b{display:block;font-size:22px}
+</style>
+<main class="wrap">
+<section class="view" id="v-home">
+ <div class="head"><h1 id="h-hello">Hello</h1><p class="muted" id="h-date"></p></div>
+ <div id="h-install"></div>
+ <div class="tiles" id="h-tiles"></div>
+ <div id="h-setup"></div>
+ <div class="sec0"><h2>Today</h2><div class="list" id="h-today"></div></div>
+ <div id="h-rw"></div>
+ <div class="links"><a class="btn" href="#calendar">See the whole week</a><a class="btn" href="#salon">Settings</a><button class="btn" data-act="howitworks">How Teo works</button></div>
+</section>
+<section class="view" id="v-stamp"><div id="stampbox"></div></section>
+<section class="view" id="v-book"><div id="bookbox"></div></section>
+
+<style>
+.cl-top{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:10px}.cl-top .search{flex:1 1 220px}
+.filters{display:flex;gap:6px;overflow-x:auto;margin-bottom:12px;padding-bottom:2px}
+.filters button{flex:none;min-height:42px;border-radius:999px;border:1.5px solid var(--line);background:var(--panel);padding:0 14px;font-weight:700;font-size:14px}
+.filters button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+</style>
+<section class="view" id="v-clients">
+ <div class="head"><h1>Clients</h1><p class="muted" id="cl-sum"></p></div>
+ <div class="cl-top"><input class="search" id="clq" type="search" placeholder="Search name or phone" aria-label="Search clients"><button class="btn main" data-act="newClient">New client</button></div>
+ <div class="filters" id="clf"></div>
+ <p class="small muted" style="margin:0 0 10px">Tap a name for her card. Tap <b>+1</b> to add a stamp for today’s visit.</p>
+ <div class="list" id="cl-list"></div>
+</section>
+
+<style>
+.wkbar{display:flex;align-items:center;gap:8px;margin-bottom:12px}.wkbar .grow{flex:1;font-weight:700;text-align:center}
+.wkbar .btn{min-width:46px;padding:0 12px}
+.days{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:6px;margin-bottom:14px}
+.dchip{border:1.5px solid var(--line);background:var(--panel);border-radius:16px;padding:8px 2px;display:flex;flex-direction:column;align-items:center;gap:1px;min-height:64px}
+.dchip b{font-size:14px}.dchip span{font-size:13px;color:var(--mute)}.dchip em{font-style:normal;font-size:13px;font-weight:800;color:var(--pink)}
+.dchip.full em{color:var(--red)}.dchip.today{border-color:var(--pink)}
+.dchip.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}.dchip.on span{color:var(--bg);opacity:.75}.dchip.on em{color:#f7a6c2}
+.slots{display:grid;gap:8px}
+.srow{display:flex;align-items:stretch;gap:10px}
+.srow .st{width:54px;flex:none;font-weight:800;padding-top:16px;text-align:right}
+.sbox{flex:1;display:flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:6px 6px 6px 12px;min-height:58px}
+.sbox .sm{flex:1;border:0;background:none;text-align:left;padding:4px 0}.sbox .sm b{display:block}.sbox .sm span{font-size:14px;color:var(--mute)}
+.sbox .btn{min-height:44px;padding:0 14px;font-size:14px}
+.sfree{flex:1;min-height:58px;border:1.5px dashed var(--line);border-radius:16px;background:transparent;font-weight:700;color:var(--mute);text-align:left;padding:0 14px}
+.sfree:hover{border-color:var(--pink);color:var(--pink)}
+.srow.past{opacity:.5}
+.fullban{background:var(--red);color:#fff;font-weight:800;border-radius:14px;padding:10px 14px;margin-bottom:10px}
+</style>
+<section class="view" id="v-calendar">
+ <div class="head"><h1 id="c-title">This week</h1><p class="muted" id="c-sum"></p></div>
+ <div class="wkbar"><button class="btn" data-act="wk" data-n="-1" aria-label="Previous week">‹</button><div class="grow" id="c-week"></div><button class="btn" data-act="wk" data-n="0">Today</button><button class="btn" data-act="wk" data-n="1" aria-label="Next week">›</button></div>
+ <div class="days" id="c-days"></div>
+ <div class="grid2"><div><div id="c-ban"></div><div class="slots" id="c-slots"></div></div>
+ <div><div class="sec0"><h2>Fill this day</h2><p class="small muted" style="margin:-4px 0 10px">Clients due for an infill whose usual day is this day.</p><div class="list" id="c-fill"></div></div></div></div>
+</section>
+
+<style>
+.msg{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:14px}
+.msg .mh{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}.msg .mh b{flex:1 1 140px}
+.msg .mt{background:var(--bg);border-radius:12px;padding:10px 12px;margin:10px 0 0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px}
+.msg .actions{margin-top:10px}.msg .btn{min-height:44px;font-size:15px}
+.auto{border-radius:20px;padding:16px;background:var(--soft)}.auto.on{background:var(--wine);color:#fff}
+.auto h2{margin-bottom:6px}.auto p,.auto ol{margin:6px 0}.auto ol{padding-left:20px}
+.hist{display:grid;gap:4px;font-size:14px}.hist div{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding:6px 0}
+</style>
+<section class="view" id="v-messages"><div id="msgbox"></div>
+</section>
+
+<style>
+.sets{display:grid;gap:16px}
+.sets .panel h2{margin-bottom:4px}.sets .panel>p{margin:0 0 12px}
+.form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}@media(max-width:600px){.form{grid-template-columns:minmax(0,1fr)}}
+.form label,.fl{display:grid;gap:6px;font-weight:700;font-size:14px}.form .full{grid-column:1/-1}
+.form input:not([type=checkbox]):not([type=radio]),.form select,.form textarea,.ta{min-height:48px;border-radius:12px;border:1.5px solid var(--line);background:var(--panel);padding:8px 12px;font-size:16px;font-weight:500;width:100%}
+.form textarea,.ta{min-height:120px;line-height:1.45}
+.tg{display:flex!important;grid-template-columns:none;align-items:center;gap:12px;font-weight:600!important;font-size:15px!important;min-height:48px}
+.tg input{width:22px;height:22px;flex:none;accent-color:var(--wine)}
+.seg{display:flex;gap:6px;flex-wrap:wrap}.seg label{display:flex;align-items:center;min-height:44px;padding:0 14px;border:1.5px solid var(--line);border-radius:999px;background:var(--panel);font-weight:700;cursor:pointer}
+.seg input{position:absolute;opacity:0;pointer-events:none}.seg label:has(input:checked){background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.seg label:has(input:focus-visible){outline:3px solid var(--pink)}
+.prev{background:var(--bg);border-radius:12px;padding:10px 12px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px}
+#s-saved{font-size:14px;color:var(--mute);margin-left:auto}
+</style>
+<section class="view" id="v-salon">
+ <div class="head" style="display:flex;align-items:end;gap:10px"><div><h1>Settings</h1><p class="muted">Changes save by themselves.</p></div><span id="s-saved"></span></div>
+ <div class="sets" id="sets"></div>
+</section>
+</main>
+
+<style>
+#sheet{position:fixed;inset:0;z-index:30;background:rgba(20,6,12,.55);display:none;align-items:flex-end;justify-content:center}
+#sheet.on{display:flex}
+#sheet .box{background:var(--bg);width:min(640px,100%);max-height:92vh;overflow:auto;border-radius:24px 24px 0 0;padding:18px 16px 28px}
+@media(min-width:700px){#sheet{align-items:center}#sheet .box{border-radius:24px}}
+.bh{display:flex;align-items:center;gap:10px;margin-bottom:14px}.bh h2{flex:1}
+.vh{display:grid;gap:4px;margin-top:8px;font-size:14px}.vh div{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding:6px 0}
+.facts{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;font-size:15px;margin:12px 0 0}.facts dt{color:var(--mute)}.facts dd{margin:0;font-weight:600}
+.qa{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:14px}
+.qa>*{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:72px;border-radius:16px;border:1.5px solid var(--line);background:var(--panel);font-weight:700;font-size:14px;text-decoration:none;color:var(--ink);text-align:center;padding:6px}
+.qa>*:first-child{background:var(--wine);border-color:var(--wine);color:#fff}.qa b{font-size:20px}
+.qa [aria-disabled=true]{opacity:.45}
+.bigpick{display:grid;gap:10px}.bigpick button{min-height:64px;border-radius:18px;border:1.5px solid var(--line);background:var(--panel);font-weight:800;font-size:18px;text-align:left;padding:0 18px}
+.bigpick button span{display:block;font-weight:500;font-size:14px;color:var(--mute)}
+#toast{position:fixed;left:12px;right:12px;margin-inline:auto;width:fit-content;max-width:calc(100% - 24px);bottom:16px;z-index:40;background:#1b1017;color:#fff;border-radius:16px;padding:8px 8px 8px 16px;display:none;align-items:center;gap:6px;box-shadow:0 10px 30px rgba(0,0,0,.3);flex-wrap:wrap}
+@media(min-width:900px){#toast{bottom:24px}}
+#toast.on{display:flex}#toastt{flex:1 1 160px;padding:6px 0}
+#toast button,#toast a{background:none;border:0;color:#f6b3c8;font-weight:800;min-height:44px;padding:0 10px;text-decoration:none;display:inline-flex;align-items:center}
+#toast.on~.fab{opacity:0;pointer-events:none}
+.fab{transition:opacity .2s;position:fixed;right:16px;bottom:80px;z-index:14;width:62px;height:62px;border-radius:50%;border:0;background:var(--red);color:#fff;font:400 36px/1 Manrope,sans-serif;box-shadow:0 10px 24px rgba(224,38,47,.4)}
+@media(min-width:900px){.fab{bottom:28px}}
+.pic{display:block;width:100%;max-width:420px;margin:0 auto 6px;border-radius:18px;background:var(--soft);aspect-ratio:4/5;object-fit:contain}
+.picsteps{margin:14px 0 0;padding-left:22px;display:grid;gap:14px}.picsteps b{display:block;margin-bottom:6px}
+.steps3{display:grid;gap:10px;margin-top:12px}.steps3 div{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px 14px}
+.steps3 b{display:block}#sheetbox a:not(.btn){color:var(--act);font-weight:700;overflow-wrap:anywhere}.cmp{display:grid;gap:8px;margin-top:12px}.cmp div{display:grid;grid-template-columns:110px minmax(0,1fr) 44px;gap:10px;align-items:center;font-weight:700}
+.cmp .t{height:24px;border-radius:8px;background:var(--line);overflow:hidden}.cmp .t i{display:block;height:100%}
+</style>
+<div id="sheet" role="dialog" aria-modal="true"><div class="box" id="sheetbox"></div></div>
+<div id="toast" role="status"><span id="toastt"></span><a id="toasta" target="_blank" rel="noopener" hidden></a><button id="toastb" type="button" hidden></button><button id="toastu" type="button">Undo</button></div>
+
+<script>
+{
+const CARD_URL=new URL('card.html',location.href).href.split('#')[0];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parse=s=>{const[y,m,d]=String(s).split('-').map(Number);return new Date(y,m-1,d)};
+const addDays=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const today=()=>{const d=new Date();d.setHours(0,0,0,0);return d};
+const between=(a,b)=>Math.round((b-a)/864e5);
+const nowM=()=>{const d=new Date();return d.getHours()*60+d.getMinutes()};
+const DAY=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'],DS=DAY.map(d=>d.slice(0,3));
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],MONL=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const fmt=s=>{const d=parse(s);return DS[d.getDay()]+' '+d.getDate()+' '+MON[d.getMonth()]};
+const fmtLong=s=>{const d=parse(s);return DAY[d.getDay()]+' '+d.getDate()+' '+MONL[d.getMonth()]};
+const mins=t=>{const[h,m]=String(t).split(':').map(Number);return h*60+(m||0)};
+const hm=m=>pad(Math.floor(m/60))+':'+pad(m%60);
+const hour12=t=>{const[h,m]=String(t).split(':').map(Number);return (h%12||12)+(m?':'+pad(m):'')};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const first=n=>String(n||'').trim().split(/\s+/)[0];
+const clone=o=>JSON.parse(JSON.stringify(o));
+const cap=s=>String(s).charAt(0).toUpperCase()+String(s).slice(1);
+const digits=p=>String(p||'').replace(/\D/g,'');
+
+/* ---------- messages in three languages ---------- */
+const LANG={en:'English',el:'Greek',ru:'Russian'},LOC={en:'en-GB',el:'el-GR',ru:'ru-RU'};
+const DAYMSG={en:DAY,el:['την Κυριακή','τη Δευτέρα','την Τρίτη','την Τετάρτη','την Πέμπτη','την Παρασκευή','το Σάββατο'],ru:['в воскресенье','в понедельник','во вторник','в среду','в четверг','в пятницу','в субботу']};
+const ruPl=(n,a,b,c)=>{const x=n%10,y=n%100;return x===1&&y!==11?a:x>=2&&x<=4&&(y<10||y>=20)?b:c};
+const WEEKW={en:n=>n===1?'week':'weeks',el:n=>n===1?'εβδομάδα':'εβδομάδες',ru:n=>ruPl(n,'неделя','недели','недель')};
+const STAMPW={en:n=>n===1?'free stamp':'free stamps',el:n=>n===1?'δώρο σφραγίδα':'δώρο σφραγίδες',ru:n=>ruPl(n,'штамп','штампа','штампов')};
+const PROG={en:{left:(n,r)=>`${n} more ${n===1?'stamp':'stamps'} until your ${r}.`,ready:r=>`Your ${r} is waiting at your next visit!`},
+ el:{left:(n,r)=>`Ακόμα ${n} ${n===1?'σφραγίδα':'σφραγίδες'} για ${r}.`,ready:r=>`Σε περιμένει ${r} στην επόμενη επίσκεψη!`},
+ ru:{left:(n,r)=>`Ещё ${n} ${ruPl(n,'штамп','штампа','штампов')} — и ${r}.`,ready:r=>`В следующий визит вас ждёт ${r}!`}};
+const CARDW={en:'Your card:',el:'Η κάρτα σου:',ru:'Ваша карта:'};
+const TPL={
+ remind:{en:"Hi {name}! Your gels are {weeks} {weeksWord} old. Your usual {day} at {hour}? Reply YES and you're booked. – Teo",
+  el:"Γεια σου {name}! Τα gel σου έκλεισαν {weeks} {weeksWord}. Σε κλείνουμε τη συνηθισμένη σου ώρα, {day} στις {time}; Απάντησε ΝΑΙ. – Teo",
+  ru:"Здравствуйте, {name}! Вашему маникюру уже {weeks} {weeksWord}. Записать вас, как обычно, {day} в {time}? Ответьте ДА. – Teo"},
+ thanks:{en:"Thank you, {name}! 💅\nYour Teo card: {stamps}/{size}\n{bar}\n{progress}\n{card}",
+  el:"Ευχαριστούμε, {name}! 💅\nΗ κάρτα σου στο Teo: {stamps}/{size}\n{bar}\n{progress}\n{card}",
+  ru:"Спасибо, {name}! 💅\nВаша карта Teo: {stamps}/{size}\n{bar}\n{progress}\n{card}"},
+ welcome:{en:"Welcome to Teo, {name}! 💅\nYour card starts with {welcome} {welcomeWord}:\n{bar}\n{progress}\n{card}",
+  el:"Καλώς ήρθες στο Teo, {name}! 💅\nΗ κάρτα σου ξεκινά με {welcome} {welcomeWord}:\n{bar}\n{progress}\n{card}",
+  ru:"Добро пожаловать в Teo, {name}! 💅\nНа вашей карте уже {welcome} {welcomeWord} в подарок:\n{bar}\n{progress}\n{card}"},
+ confirm:{en:"You're booked at Teo on {date} at {time}. See you soon, {name}!",
+  el:"Σε κλείσαμε στο Teo για {date} στις {time}. Τα λέμε σύντομα, {name}!",
+  ru:"Вы записаны в Teo: {date} в {time}. До встречи, {name}!"}};
+const KINDS={remind:'Infill reminder',thanks:'Card after visit',welcome:'Welcome card',confirm:'Booking confirmation'};
+const SERV=['Gel infill','Gel full set','Nail art','Gel manicure','Removal'];
+const OLD_TPL="Hi {name}! Your gels are {weeks} weeks old. Your usual {day} at {hour}? Reply YES and you're booked. Teo Nail Studio";
+const DEF={size:10,welcome:2,half:5,every:true,iw:3,rw:4,open:'10:00',close:'18:00',slot:60,days:[1,2,3,4,5,6],
+ salonPhone:'',ownerPhone:'',cc:'357',defLang:'en',cardUrl:CARD_URL,cardsShared:true,testDone:false,setupHidden:false,installed:false,lastBackup:'',
+ halfR:{en:'free nail art',el:'δωρεάν nail art',ru:'нейл-арт в подарок'},final:{en:'free set',el:'δωρεάν σετ',ru:'сет в подарок'},
+ on:{remind:true,thanks:true,confirm:true},msgs:{}};
+function normS(r){r=r||{};const s={...clone(DEF),...clone(r)};
+ s.halfR=typeof r.halfR==='string'?{...DEF.halfR,en:r.halfR.toLowerCase()}:{...DEF.halfR,...(r.halfR||{})};
+ s.final=typeof r.final==='string'?{...DEF.final,en:r.final.toLowerCase()}:{...DEF.final,...(r.final||{})};
+ s.on={...DEF.on,...(r.on||{})};s.msgs=r.msgs&&typeof r.msgs==='object'?clone(r.msgs):{};
+ if(typeof r.tpl==='string'&&r.tpl.trim()&&r.tpl!==OLD_TPL&&!s.msgs.remind?.en)s.msgs.remind={...(s.msgs.remind||{}),en:r.tpl};delete s.tpl;
+ s.days=(Array.isArray(s.days)&&s.days.length?s.days:DEF.days).map(Number);
+ for(const k of['size','half','iw','rw','slot'])s[k]=Number(s[k])||DEF[k];
+ s.welcome=Number.isFinite(Number(s.welcome))?Number(s.welcome):DEF.welcome;
+ s.cardUrl=CARD_URL;s.cardsShared=true;if(!LANG[s.defLang])s.defLang='en';
+ return s}
+const normC=c=>{const x={lang:'en',consent:true,gel:true,cards:0,artRedeemed:false,phone:'',notes:'',...c};x.cards=Math.max(0,Number(x.cards)||0);x.visits=Array.isArray(x.visits)?x.visits:[];x.stamps=Number(x.stamps)||0;x.log=Array.isArray(x.log)?x.log:[];if(!LANG[x.lang])x.lang='en';return x};
+
+let setupAll=false,S=normS({}),clients={},bookings={},auto=null,db=null,mode='loading',calDay=null,sel=null,filter='all',live={c:false,b:false},lastPop=null;
+
+/* ---------- sample data, only when saved data can't be reached ---------- */
+function sample(){
+ const T=today(),D=n=>iso(addDays(T,n)),dow=T.getDay();
+ const mk=(id,name,lang,ud,ut,offs,stamps,extra={})=>{const v=offs.map((o,i)=>({d:D(o),t:ut,s:i===0?'Gel full set':'Gel infill'}));
+  return normC({id,name,lang,phone:'',gel:true,consent:true,usualDay:ud,usualTime:ut,stamps,cards:0,artRedeemed:false,visits:v,created:v[0].d,sample:true,...extra})};
+ const on=(wd,back)=>{let k=-((dow-wd+7)%7);while(-k<back)k-=7;return k};
+ const cs=[mk('s1','Sofia Georgiou','el',4,'16:00',[on(4,70),on(4,49),on(4,28)],4),mk('s2','Maria Christou','el',2,'11:00',[on(2,64),on(2,43),on(2,22)],6),
+  mk('s3','Elena Petrova','ru',6,'12:00',[on(6,72),on(6,30)],3),mk('s4','Anna Ivanova','ru',5,'17:00',[on(5,140),on(5,20)],9,{artRedeemed:true}),
+  mk('s5','Katerina Nikolaou','el',1,'10:00',[on(1,10)],2),mk('s6','Daria Smirnova','ru',3,'14:00',[on(3,77),on(3,35)],5,{remindedAt:D(-3)}),
+  mk('s7','Eleni Andreou','el',4,'13:00',[on(4,90),on(4,21)],9,{artRedeemed:true}),mk('s8','Natalia Volkova','ru',2,'15:00',[on(2,49),on(2,7)],5,{artRedeemed:true}),
+  mk('s9','Christina Pavlou','el',5,'10:00',[on(5,14)],2),mk('s10','Irina Kozlova','ru',1,'16:00',[on(1,46),on(1,25)],7)];
+ const nx=wd=>D((wd-dow+7)%7);const bk=(id,cid,name,date,time,service)=>({id,clientId:cid,name,date,time,service,status:'booked',sample:true});
+ const bs=[bk('b1','s4','Anna Ivanova',nx(5),'17:00','Gel infill'),bk('b2','s7','Eleni Andreou',D(0),'13:00','Gel infill'),bk('b3','s10','Irina Kozlova',nx(1)===D(0)?D(7):nx(1),'16:00','Gel infill')];
+ [['Georgia M.',5,'10:00'],['Olga K.',5,'11:00'],['Andri P.',5,'12:00'],['Vera S.',5,'13:00'],['Marina L.',5,'14:00'],['Despo C.',5,'15:00'],['Yulia T.',5,'16:00'],['Ksenia B.',6,'10:00'],['Lena A.',6,'11:00'],['Rita N.',6,'13:00'],['Polina D.',6,'14:00'],['Nicole F.',4,'10:00'],['Alina R.',4,'11:00'],['Stella G.',4,'15:00'],['Tanya V.',4,'17:00']]
+  .forEach(([n,wd,t],i)=>bs.push(bk('x'+i,null,n,nx(wd),t,i%3?'Gel infill':'Gel full set')));
+ return {cs,bs};
+}
+
+/* ---------- client logic ---------- */
+const lastVisit=c=>(c.visits||[]).reduce((m,v)=>v.d>m?v.d:m,'');
+const age=c=>{const l=lastVisit(c);return l?Math.max(0,Math.floor(between(parse(l),today())/7)):null};
+const upcoming=c=>Object.values(bookings).filter(b=>b.clientId===c.id&&b.status!=='done'&&b.date>=iso(today())).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time))[0];
+function status(c){
+ const b=upcoming(c),a=age(c);
+ if(b)return {k:'booked',t:'Booked '+fmt(b.date)+', '+b.time};
+ if(a===null)return {k:'new',t:'New'};
+ if(c.gel&&a>=S.rw){if(c.consent===false)return {k:'quiet',t:a+' weeks · no booking'};const sent=c.remindedAt&&between(parse(c.remindedAt),today())<7;return sent?{k:'sent',t:a+' weeks · reminded '+fmt(c.remindedAt)}:{k:'remind',t:a+' weeks · no booking'}}
+ if(c.gel&&a>=S.iw)return {k:'due',t:a+' weeks · infill due'};
+ return {k:'ok',t:a===0?'Visited this week':a+(a===1?' week':' weeks')+' since visit'};
+}
+const ready=c=>{const r=[];if(c.stamps>=S.half&&!c.artRedeemed)r.push('art');if(c.stamps>=S.size)r.push('free');return r};
+const slots=()=>{const r=[];for(let m=mins(S.open);m+S.slot<=mins(S.close);m+=S.slot)r.push(hm(m));return r};
+const taken=(date,time,skip)=>Object.values(bookings).some(b=>b.date===date&&b.time===time&&b.id!==skip);
+function findSlot(c){
+ const T=today(),nm=nowM(),sl=slots();if(c.usualDay==null)return null;
+ for(let k=0;k<35;k++){const d=addDays(T,k);if(d.getDay()!==Number(c.usualDay)||!S.days.includes(d.getDay()))continue;
+  const ds=iso(d),pref=c.usualTime||sl[0];
+  for(const t of[...sl].sort((a,b)=>Math.abs(mins(a)-mins(pref))-Math.abs(mins(b)-mins(pref)))){if(k===0&&mins(t)<=nm)continue;if(!taken(ds,t))return {date:ds,time:t}}}
+ return null}
+function usualOf(vs){const n={};let best=null;for(const v of vs){const k=parse(v.d).getDay()+'|'+v.t;n[k]=(n[k]||0)+1;if(!best||n[k]>=n[best])best=k}if(!best)return null;const[d,t]=best.split('|');return {usualDay:Number(d),usualTime:t}}
+const R=(k,L)=>(S[k]&&S[k][L])||DEF[k][L];
+function progress(c,L){const n=c.stamps,P=PROG[L];if(n>=S.size)return P.ready(R('final',L));if(n>=S.half&&!c.artRedeemed)return P.ready(R('halfR',L));if(n<S.half)return P.left(S.half-n,R('halfR',L));return P.left(S.size-n,R('final',L))}
+const bar=c=>{const n=Math.min(c.stamps,S.size),w=Math.ceil(S.size/2);let s='';for(let i=1;i<=S.size;i++){s+=i<=n?'💅':i===S.half&&!c.artRedeemed?'🎨':i===S.size?'🎁':'⚪';if(i===w&&i<S.size)s+='\n'}return s};
+function b36(str){let n=1n;for(const b of new TextEncoder().encode(str))n=(n<<8n)|BigInt(b);return n.toString(36)}
+function cardLink(c){const base=String(S.cardUrl||'').trim().split('#')[0];if(!/^https?:\/\//.test(base))return '';const L=c.lang||'en',b=c.id?upcoming(c):null;
+ const f=[first(c.name).replace(/~/g,''),c.stamps,S.size,S.half,c.artRedeemed?1:0,L,digits(S.salonPhone),b?(b.date+b.time).replace(/\D/g,''):'',c.cards||0];
+ const r1=R('halfR',L),r2=R('final',L);if(r1!==DEF.halfR[L]||r2!==DEF.final[L])f.push(r1.replace(/~/g,''),r2.replace(/~/g,''));
+ return base+'#t2-'+b36(f.join('~'))}
+function compose(kind,c,b){
+ const L=LANG[c.lang]?c.lang:'en',tpl=(S.msgs?.[kind]?.[L])||TPL[kind][L],a=age(c)??0,link=cardLink(c),bb=b||(c.id?upcoming(c):null);
+ const date=bb?new Intl.DateTimeFormat(LOC[L],{weekday:'long',day:'numeric',month:'long'}).format(parse(bb.date)):'';
+ const map={name:first(c.name),weeks:a,weeksWord:WEEKW[L](a),day:DAYMSG[L][Number(c.usualDay)]??'',hour:hour12(c.usualTime||'16:00'),time:kind==='confirm'&&bb?bb.time:(c.usualTime||''),date,
+  stamps:c.stamps,size:S.size,bar:bar(c),progress:progress(c,L),card:link&&S.cardsShared?CARDW[L]+' '+link:'',welcome:S.welcome,welcomeWord:STAMPW[L](S.welcome)};
+ return tpl.replace(/\{(\w+)\}/g,(m,k)=>k in map?String(map[k]):m).replace(/[ \t]{2,}/g,' ').trim()}
+function normPhone(raw){let s=String(raw||'').trim();if(!s)return '';s=s.replace(/[^\d+]/g,'');if(s.startsWith('00'))s='+'+s.slice(2);if(!s.startsWith('+')){s=s.replace(/^0+/,'');s='+'+(s.length<=9?digits(S.cc||'357'):'')+s}return s.length>4?s:''}
+const hasPh=p=>digits(p).length>=8;
+const waHref=(phone,text)=>'https://wa.me/'+(hasPh(phone)?digits(phone):'')+'?text='+encodeURIComponent(text);
+function queue(){
+ const ts=iso(today()),q=[];
+ for(const b of Object.values(bookings)){const c=clients[b.clientId];if(b.confirm==='pending'&&b.status!=='done'&&b.date>=ts&&c&&c.consent!==false)q.push({id:'confirm:'+b.id,k:'confirm',c,b})}
+ for(const c of Object.values(clients).sort((a,b)=>a.name.localeCompare(b.name))){if(c.consent===false)continue;
+  if(c.pendingThanks)q.push({id:'thanks:'+c.id,k:c.visits.length<=1&&!c.cards?'welcome':'thanks',c});
+  if(S.on.remind&&status(c).k==='remind')q.push({id:'remind:'+c.id,k:'remind',c})}
+ return q}
+function itemFrom(qid){const i=qid.indexOf(':'),k=qid.slice(0,i),id=qid.slice(i+1);
+ if(k==='confirm'){const b=bookings[id],c=b&&clients[b.clientId];return c?{id:qid,k,c,b}:null}
+ const c=clients[id];if(!c)return null;return {id:qid,k:k==='thanks'&&c.visits.length<=1&&!c.cards?'welcome':k,c}}
+function markDone(it,how){
+ const c=clients[it.c.id];if(!c)return;const log=[...(c.log||[]),{k:it.k,at:iso(today()),how}].slice(-15);
+ if(it.k==='confirm'){const b=bookings[it.b.id];if(b)putB({...clone(b),confirm:how});putC({...clone(c),log});return}
+ if(it.k==='remind'){putC({...clone(c),remindedAt:iso(today()),log});return}
+ putC({...clone(c),pendingThanks:false,log})}
+
+/* ---------- drawing ---------- */
+const NAIL='M12 1C17.5 4.5 21.5 12 21.5 19.5V27Q21.5 31 17.5 31H6.5Q2.5 31 2.5 27V19.5C2.5 12 6.5 4.5 12 1Z';
+const nail=(f,s)=>`<svg viewBox="0 0 24 32" aria-hidden="true"><path d="${NAIL}" fill="${f}" stroke="${s}" stroke-width="1"/>${f!=='#ffffff'?'<path d="M8 6Q10 3.5 13 4" stroke="rgba(255,255,255,.55)" stroke-width="2" fill="none" stroke-linecap="round"/>':''}</svg>`;
+function card(c,o={}){
+ const n=Math.min(c.stamps||0,S.size);let g='';
+ for(let i=1;i<=S.size;i++){const on=i<=n,art=i===S.half,fr=i===S.size;g+=`<div class="slot${art?' art':''}${fr?' free':''}${o.pop===i?' pop':''}">${nail(on?(art?'#a77be6':'#e2578c'):'#ffffff',on?'none':'#e6d6dd')}<span class="lc-lab">${art?'ART':fr?'FREE':''}</span></div>`}
+ const wel=o.welcome??((c.visits||[]).length<=1&&!c.cards&&n===S.welcome&&S.welcome>0);
+ return `<div class="lcard"><div class="lc-top"><div><div class="lc-name">TEO</div><div class="lc-sub">NAIL STUDIO</div></div><div class="lc-count">STAMPS <b>${n}/${S.size}</b></div></div>${wel?`<span class="plus2">+${S.welcome}</span>`:''}<div class="lc-grid">${g}</div><div class="lc-foot"><span>${S.size}th set free</span><span>${esc(o.name??c.name??'')}</span></div></div>`}
+const mini=c=>`<span class="mini" aria-hidden="true">${Array.from({length:S.size},(_,i)=>`<i class="${i<c.stamps?(i+1===S.half?'a':'on'):''}"></i>`).join('')}</span>`;
+const chipFor=s=>({booked:'ink',remind:'red',due:'gold'})[s.k]||'';
+const rewardChip=c=>{const r=ready(c);return r.includes('free')?`<span class="chip gold">${esc(cap(R('final','en')))}</span>`:r.includes('art')?`<span class="chip art">${esc(cap(R('halfR','en')))}</span>`:''};
+function crow(c){const s=status(c);
+ return `<div class="row"><button class="rowmain" data-act="open" data-id="${esc(c.id)}"><span class="who"><b>${esc(c.name)}</b><span>${mini(c)} ${c.stamps}/${S.size}${c.usualDay!=null?' · usually '+DS[c.usualDay]+' '+esc(c.usualTime||''):''}</span></span>${rewardChip(c)}<span class="chip ${chipFor(s)}">${esc(s.t)}</span></button><button class="rowside" data-act="plus1" data-id="${esc(c.id)}" aria-label="Add a stamp for ${esc(c.name)}">+1</button></div>`}
+function arow(b){const c=b.clientId&&clients[b.clientId],done=b.status==='done';
+ return `<div class="row"><button class="rowmain" data-act="booking" data-id="${esc(b.id)}"><span class="tm">${esc(b.time)}</span><span class="who"><b>${esc(b.name)}</b><span>${esc(b.service)}${c?' · '+c.stamps+'/'+S.size:' · no card yet'}</span></span></button>${done?'<span class="rowside" style="display:grid;place-items:center">Done</span>':`<button class="rowside go" data-act="${c?'checkin':'signup'}" data-id="${esc(b.id)}">Check in</button>`}</div>`}
+
+/* ---------- views ---------- */
+function setupItems(){const cs=Object.values(clients),hasSample=cs.some(c=>c.sample)||Object.values(bookings).some(b=>b.sample);
+ return [{done:matchMedia('(display-mode: standalone)').matches||!!navigator.standalone||!!S.installed,t:'Install Teo on your phone',a:'<button class="btn main" data-act="install">Install Teo</button>'},{done:!!(S.salonPhone&&S.ownerPhone),t:'Add your salon’s WhatsApp number and your own number',a:'<a class="btn main" href="#salon">Add numbers</a>'},
+  {done:!!S.testDone,t:'Send yourself a test to see what clients get',a:'<button class="btn main" data-act="test">Send me a test</button>'},
+  {done:cs.some(c=>!c.sample),t:'Add your first real client',a:'<button class="btn main" data-act="newClient">Add a client</button>'},
+  {done:!hasSample,t:'Remove the sample clients when you’re ready',a:'<button class="btn main" data-act="clearSample">Remove them</button>'},
+  {done:!!S.lastBackup,t:'Save a backup of your clients (do it every week)',a:'<button class="btn main" data-act="backup">Save a backup</button>'}]}
+const ICON={nail:'<svg viewBox="0 0 24 32"><path d="'+'M12 1C17.5 4.5 21.5 12 21.5 19.5V27Q21.5 31 17.5 31H6.5Q2.5 31 2.5 27V19.5C2.5 12 6.5 4.5 12 1Z'+'"/><path d="M8 7Q10 4.5 13 5"/></svg>',
+ cal:'<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4M8 14h3"/></svg>',
+ chat:'<svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg>',
+ people:'<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.5 3-5.5 6.5-5.5s6.5 2 6.5 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14.5c2.6 0 4.5 1.6 4.5 4.5"/></svg>'};
+const initials=n=>String(n||'').trim().split(/\s+/).slice(0,2).map(w=>w[0]||'').join('').toUpperCase();
+const todaysBooking=c=>Object.values(bookings).filter(b=>b.clientId===c.id&&b.date===iso(today())&&b.status!=='done').sort((a,b)=>a.time.localeCompare(b.time))[0];
+function renderHome(){
+ const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+ $('h-install').innerHTML=standalone?'':deferredInstall?`<div class="gift" style="margin:0 0 14px;background:var(--soft)"><span>Put Teo on your phone as an app</span><button class="btn main" data-act="install">Install Teo</button></div>`:'';
+ const ts=iso(today()),h=new Date().getHours(),cs=Object.values(clients),q=queue().length;
+ $('h-hello').textContent=h<12?'Good morning':h<18?'Good afternoon':'Good evening';$('h-date').textContent=fmtLong(ts);
+ const it=setupItems(),nd=it.filter(x=>x.done).length,shown=setupAll?it:it.filter(x=>!x.done).slice(0,1);
+ $('h-setup').innerHTML=S.setupHidden||nd===it.length?'':`<div class="setup"><div class="sh"><h2>Get Teo ready</h2><span class="muted small">${nd} of ${it.length} done</span><button class="x" data-act="hideSetup">Hide</button></div><div class="pbar"><i style="width:${nd/it.length*100}%"></i></div><ol>${shown.map(x=>`<li class="${x.done?'done':''}"><span class="tick">${x.done?'✓':''}</span><span class="tt">${x===it.find(y=>!y.done)?'<span class="muted small" style="display:block">Next step</span>':''}${x.t}</span>${x.done?'':x.a}</li>`).join('')}</ol><button class="x" data-act="setupAll">${setupAll?'Show less':'See all '+it.length+' steps'}</button></div>`;
+ $('h-tiles').innerHTML=`<a class="tile t1" href="#stamp">${ICON.nail}<div><b>Add a stamp</b><span>She’s here</span></div></a>
+ <a class="tile t2" href="#book">${ICON.cal}<div><b>Book</b><span>New appointment</span></div></a>
+ <a class="tile t3${q?'':' zero'}" href="#messages">${ICON.chat}${q?`<span class="badge">${q}</span>`:''}<div><b>Messages</b><span>${q?q+(q===1?' to send':' to send'):'All sent'}</span></div></a>
+ <a class="tile t4" href="#clients">${ICON.people}<div><b>Clients</b><span>${cs.length} ${cs.length===1?'client':'clients'}</span></div></a>`;
+ const appts=Object.values(bookings).filter(b=>b.date===ts).sort((a,b)=>a.time.localeCompare(b.time));
+ $('h-today').innerHTML=appts.map(b=>{const c=b.clientId&&clients[b.clientId],done=b.status==='done';
+  return `<div class="appt"><span class="tm">${esc(b.time)}</span><button class="who" data-act="booking" data-id="${esc(b.id)}" style="border:0;background:none;text-align:left;padding:0"><b>${esc(b.name)}</b><span>${c?`${c.stamps} of ${S.size} stamps`:'New, no card yet'}</span></button>${done?'<span class="okd">✓ Done</span>':c?`<button class="here" data-act="hereb" data-id="${esc(b.id)}">She’s here</button>`:`<button class="here lite" data-act="signup" data-id="${esc(b.id)}">She’s here</button>`}</div>`}).join('')||'<div class="empty">No appointments today. Tap Book to add one.</div>';
+ const rw=cs.filter(c=>ready(c).length);
+ $('h-rw').innerHTML=rw.length?`<div class="sec"><h2>Rewards to give</h2><div class="list">${rw.map(c=>{const f=ready(c).includes('free');return `<div class="gift" style="margin:0"><span>${esc(first(c.name))}: ${esc(f?R('final','en'):R('halfR','en'))}</span><button class="btn" data-act="${f?'free':'art'}" data-id="${esc(c.id)}">Given ✓</button></div>`}).join('')}</div></div>`:'';
+}
+/* ---------- simple flows ---------- */
+const newStamp=()=>({step:'who',id:null,undo:null}),newBook=()=>({step:'who',id:null,date:null,time:null,bid:null});
+let flow={stamp:newStamp(),book:newBook()},keepFlow=false;
+function go(v,keep){keepFlow=!!keep;if(location.hash==='#'+v){keepFlow=false;render();scrollTo(0,0)}else location.hash=v}
+const setBack=k=>{const t=$('topback');if(t)t.innerHTML=k?backBtn(k):''};
+const backBtn=k=>`<button class="back" data-act="fback" data-kind="${k}"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>Back</button>`;
+function pickerShell(k){return `<input class="search big" id="pq-${k}" type="search" placeholder="Type her name" autocomplete="off" aria-label="Find a client">
+ <button class="pick newc" data-act="pnew" data-kind="${k}"><span class="av">+</span><span class="who"><b>Someone new</b><span>Add a new client</span></span></button><div id="pl-${k}"></div>`}
+function fillPicker(k){const box=$('pl-'+k);if(!box)return;const ql=($('pq-'+k)?.value||'').trim().toLowerCase(),match=c=>!ql||(c.name+' '+(c.phone||'')).toLowerCase().includes(ql);
+ const tb=k==='stamp'?Object.values(bookings).filter(b=>b.date===iso(today())&&b.status!=='done'&&b.clientId&&clients[b.clientId]).sort((a,b)=>a.time.localeCompare(b.time)):[];
+ const firstL=[...new Map(tb.map(b=>[b.clientId,b])).values()].filter(b=>match(clients[b.clientId]));
+ const ids=new Set(firstL.map(b=>b.clientId)),rest=Object.values(clients).filter(c=>match(c)&&!ids.has(c.id)).sort((a,b)=>a.name.localeCompare(b.name));
+ const row=(c,tag)=>`<button class="pick" data-act="pickc" data-kind="${k}" data-id="${esc(c.id)}"><span class="av">${esc(initials(c.name))}</span><span class="who"><b>${esc(c.name)}</b><span>${tag}</span></span></button>`;
+ box.innerHTML=(firstL.length?`<h3 class="grp">Booked today</h3><div class="pickl">${firstL.map(b=>row(clients[b.clientId],'Booked at '+esc(b.time))).join('')}</div>`:'')+
+  `<h3 class="grp">${firstL.length?'Everyone else':'Your clients'}</h3><div class="pickl">${rest.map(c=>row(c,`${c.stamps} of ${S.size} stamps`)).join('')||`<div class="empty">${ql?'Nobody with that name. Tap “Someone new”.':'No clients yet. Tap “Someone new”.'}</div>`}</div>`}
+function renderStamp(){const f=flow.stamp,box=$('stampbox'),key='s|'+f.step+'|'+(f.id||'');setBack(f.step==='confirm'?'stamp':'');
+ if(f.step==='who'){if(box.dataset.key!==key){box.dataset.key=key;box.innerHTML='<p class="bigq">Who is here?</p>'+pickerShell('stamp')}fillPicker('stamp');return}
+ const c=clients[f.id];if(!c){flow.stamp=newStamp();return renderStamp()}
+ box.dataset.key=key;
+ if(f.step==='confirm'){const bk=todaysBooking(c);
+  box.innerHTML=`<p class="bigq">${esc(c.name)}</p>${card(c)}<p class="muted" style="margin:12px 0 0">${bk?`Booked today at ${esc(bk.time)}.`:'Not booked today: that’s fine.'} ${c.stamps} of ${S.size} stamps now.</p>
+  <div class="col"><button class="hugebtn pinkb" data-act="stampnow" data-id="${esc(c.id)}">+1 stamp</button>${c.stamps?`<button class="hugebtn ghost" data-act="minus1" data-id="${esc(c.id)}" data-from="stamp">−1 Remove a stamp</button>`:''}</div>`;return}
+ const r=ready(c);
+ box.innerHTML=`<div class="yay"><div class="tk">✓</div><p class="bigq">${esc(first(c.name))} has ${c.stamps} of ${S.size} stamps</p></div>${card(c,{pop:c.stamps})}
+ ${r.includes('free')?`<div class="gift"><span>Her ${esc(R('final','en'))} is today!</span><button class="btn" data-act="free" data-id="${esc(c.id)}">Given ✓</button></div>`:r.includes('art')?`<div class="gift"><span>She gets ${esc(R('halfR','en'))} today!</span><button class="btn" data-act="art" data-id="${esc(c.id)}">Given ✓</button></div>`:''}
+ <div class="col">${c.consent!==false?`<button class="hugebtn" data-act="cardpic" data-id="${esc(c.id)}">Send her card</button>`:''}<a class="hugebtn ghost" href="#home">Finish</a>${f.undo?'<button class="btn" data-act="stampundo">Undo the stamp</button>':''}</div>`}
+function renderBook(){const f=flow.book,box=$('bookbox'),key='b|'+f.step+'|'+(f.id||'')+'|'+(f.date||'');setBack(['name','day','time'].includes(f.step)?'book':'');
+ if(f.step==='who'){if(box.dataset.key!==key){box.dataset.key=key;box.innerHTML='<p class="bigq">Who is the booking for?</p>'+pickerShell('book')}fillPicker('book');return}
+ if(f.step==='name'){if(box.dataset.key===key)return;box.dataset.key=key;
+  box.innerHTML=`<p class="bigq">Who is she?</p><form id="bkn" class="form" style="grid-template-columns:minmax(0,1fr)">
+  <label>Her name<input id="bk-name" class="big search" style="margin:0" autocomplete="off" required></label>
+  <label>Her phone (for WhatsApp)<input id="bk-phone" type="tel" inputmode="tel" class="big search" style="margin:0" placeholder="99 123456"></label>
+  <div class="fl">Her language<div class="seg">${Object.entries(LANG).map(([k,l])=>`<label><input type="radio" name="bk-lang" value="${k}" ${S.defLang===k?'checked':''}>${l}</label>`).join('')}</div></div>
+  <button class="hugebtn" type="submit">Next</button></form>`;
+  $('bkn').onsubmit=e=>{e.preventDefault();const name=$('bk-name').value.trim();if(!name){$('bk-name').focus();return}
+   const lang=(document.querySelector('input[name=bk-lang]:checked')||{}).value||S.defLang;
+   const x=normC({id:'c'+uid(),name,phone:normPhone($('bk-phone').value),lang,gel:true,consent:true,usualDay:null,usualTime:null,stamps:S.welcome,cards:0,artRedeemed:false,created:iso(today()),visits:[]});
+   putC(x);flow.book.id=x.id;flow.book.step='day';renderBook();scrollTo(0,0)};
+  setTimeout(()=>$('bk-name')?.focus(),60);return}
+ const c=clients[f.id];if(!c){flow.book=newBook();return renderBook()}
+ box.dataset.key=key;const ts=iso(today()),nm=nowM(),sl=slots();
+ const free=d=>sl.filter(t=>!taken(d,t)&&!(d===ts&&mins(t)<=nm));
+ if(f.step==='day'){const days=[];for(let k=0;days.length<15&&k<60;k++){const d=addDays(today(),k);if(S.days.includes(d.getDay()))days.push(iso(d))}
+  box.innerHTML=`<p class="bigq">Which day?</p><p class="kind">For ${esc(c.name)}${c.usualDay!=null?` · she usually comes on ${DAY[c.usualDay]}`:''}</p>
+  <div class="daygrid">${days.map(d=>{const x=parse(d),n=free(d).length,lab=d===ts?'Today':d===iso(addDays(today(),1))?'Tomorrow':DS[x.getDay()]+' '+x.getDate();
+   return `<button class="dayb${Number(c.usualDay)===x.getDay()&&c.usualDay!=null?' usual':''}" data-act="bday" data-d="${d}" ${n?'':'disabled'}>${lab}<span>${n?n+' free':'Full'}</span></button>`}).join('')}</div>`;return}
+ if(f.step==='time'){const ts2=free(f.date);
+  box.innerHTML=`<p class="bigq">What time?</p><p class="kind">${esc(c.name)} · ${fmtLong(f.date)}</p>
+  <div class="timegrid">${ts2.map(t=>`<button class="timeb${t===c.usualTime?' usual':''}" data-act="btime" data-t="${esc(t)}">${esc(t)}${t===c.usualTime?'<span>Her usual</span>':''}</button>`).join('')||'<div class="empty">This day is full. Go back and pick another day.</div>'}</div>`;return}
+ const b=bookings[f.bid];if(!b){flow.book=newBook();return renderBook()}
+ const conf=c.consent!==false?waHref(c.phone,compose('confirm',c,b)):'';
+ box.innerHTML=`<div class="yay"><div class="tk">✓</div><p class="bigq">Booked!</p></div><div class="summary"><b>${esc(c.name)}</b>${fmtLong(b.date)} at ${esc(b.time)}</div>
+ <div class="col">${conf&&b.confirm==='pending'?`<a class="hugebtn" href="${esc(conf)}" target="_blank" rel="noopener" data-act="wa" data-q="confirm:${esc(b.id)}">Send her the confirmation</a>`:conf?'<p class="muted" style="margin:0;text-align:center">Confirmation sent ✓</p>':''}<a class="hugebtn ghost" href="#home">Finish</a><button class="btn" data-act="bkundo">Undo the booking</button></div>`}
+function renderClients(){
+ const q=$('clq').value.trim().toLowerCase(),cs=Object.values(clients).sort((a,b)=>a.name.localeCompare(b.name));
+ const F=[['all','All'],['remind','Need a reminder'],['due','Infill due'],['booked','Booked'],['reward','Reward ready'],['new','New']];
+ $('clf').innerHTML=F.map(([k,l])=>`<button data-act="filter" data-f="${k}" aria-pressed="${filter===k}">${l}</button>`).join('');
+ const list=cs.filter(c=>(!q||(c.name+' '+(c.phone||'')).toLowerCase().includes(q))&&(filter==='all'||(filter==='reward'?ready(c).length:status(c).k===filter||(filter==='remind'&&status(c).k==='sent'))));
+ $('cl-sum').textContent=`${cs.length} clients · ${cs.reduce((n,c)=>n+(c.cards||0),0)} cards completed`;
+ $('cl-list').innerHTML=list.map(crow).join('')||`<div class="empty">No clients match.${q?` <button class="btn" data-act="newClient" data-name="${esc($('clq').value.trim())}">Add “${esc($('clq').value.trim())}”</button>`:''}</div>`}
+
+function weekOf(d){const x=parse(d),mon=addDays(x,-((x.getDay()+6)%7));return S.days.slice().sort((a,b)=>((a+6)%7)-((b+6)%7)).map(k=>iso(addDays(mon,(k+6)%7)))}
+function defDay(){let d=today();for(let i=0;i<8;i++){if(S.days.includes(d.getDay()))return iso(d);d=addDays(d,1)}return iso(today())}
+function renderCal(){
+ if(!calDay||!S.days.includes(parse(calDay).getDay()))calDay=defDay();
+ const days=weekOf(calDay),ts=iso(today()),nm=nowM(),sl=slots();
+ $('c-title').textContent=days.includes(ts)?'This week':days[0]>ts?'Week ahead':'Past week';
+ {const a=parse(days[0]),z=parse(days[days.length-1]);$('c-week').textContent=a.getMonth()===z.getMonth()?`${a.getDate()}–${z.getDate()} ${MON[z.getMonth()]}`:`${a.getDate()} ${MON[a.getMonth()]} – ${z.getDate()} ${MON[z.getMonth()]}`}
+ let tot=0,bk=0;$('c-days').style.setProperty('--n',days.length);
+ $('c-days').innerHTML=days.map(d=>{const n=sl.filter(t=>taken(d,t)).length;tot+=sl.length;bk+=n;const full=n>=sl.length,x=parse(d);
+  return `<button class="dchip${d===calDay?' on':''}${d===ts?' today':''}${full?' full':''}" data-act="day" data-d="${d}"><b>${DS[x.getDay()]}</b><span>${x.getDate()}</span><em>${full?'Full':(sl.length-n)+' free'}</em></button>`}).join('');
+ $('c-sum').textContent=`${bk} of ${tot} appointments booked this week`;
+ const dayB=Object.values(bookings).filter(b=>b.date===calDay),times=[...new Set([...sl,...dayB.map(b=>b.time)])].sort((a,b)=>mins(a)-mins(b));
+ const full=sl.every(t=>taken(calDay,t));$('c-ban').innerHTML=full?`<div class="fullban">${fmtLong(calDay)} is fully booked</div>`:'';
+ $('c-slots').innerHTML=times.map(t=>{const past=calDay<ts||(calDay===ts&&mins(t)+S.slot<=nm),bs=dayB.filter(b=>b.time===t);
+  if(bs.length)return bs.map(b=>{const c=b.clientId&&clients[b.clientId],done=b.status==='done';return `<div class="srow${past&&done?' past':''}"><span class="st">${esc(t)}</span><div class="sbox"><button class="sm" data-act="booking" data-id="${esc(b.id)}"><b>${esc(b.name)}</b><span>${esc(b.service)}${c?' · '+c.stamps+'/'+S.size:''}</span></button>${done?'<span class="chip">Done</span>':`<button class="btn main" data-act="${c?'checkin':'signup'}" data-id="${esc(b.id)}">Check in</button>`}</div></div>`}).join('');
+  return past?`<div class="srow past"><span class="st">${esc(t)}</span><div class="sbox"><span class="muted">Free</span></div></div>`:`<div class="srow"><span class="st">${esc(t)}</span><button class="sfree" data-act="slot" data-date="${calDay}" data-time="${esc(t)}">+ Book ${esc(t)}</button></div>`}).join('')||'<div class="empty">Closed on this day.</div>';
+ const wd=parse(calDay).getDay(),fill=[];
+ if(calDay>=ts)for(const c of Object.values(clients)){if(upcoming(c)||!['remind','due','sent'].includes(status(c).k)||Number(c.usualDay)!==wd)continue;
+  const t=[c.usualTime,...sl].find(x=>x&&sl.includes(x)&&!taken(calDay,x)&&!(calDay===ts&&mins(x)<=nm));if(t)fill.push({c,t})}
+ $('c-fill').innerHTML=fill.length?fill.map(({c,t})=>`<div class="row"><button class="rowmain" data-act="open" data-id="${esc(c.id)}"><span class="who"><b>${esc(c.name)}</b><span>${esc(status(c).t)}</span></span></button><button class="rowside go" data-act="book" data-id="${esc(c.id)}" data-date="${calDay}" data-time="${t}">Book ${t}</button></div>`).join(''):'<div class="empty">Nobody due on this day.</div>';
+}
+
+function msgCard(it){const c=it.c,txt=compose(it.k,c,it.b),href=waHref(c.phone,txt),slot=it.k==='remind'?findSlot(c):null;
+ return `<div class="msg"><div class="mh"><b>${esc(c.name)}</b><span class="chip ${it.k==='remind'?'red':''}">${KINDS[it.k]}</span><span class="small muted">${LANG[c.lang]}</span></div><p class="mt">${esc(txt)}</p>
+ <div class="actions">${it.k==='thanks'||it.k==='welcome'?`<button class="btn main" data-act="cardpic" data-id="${esc(c.id)}">Send card picture</button>`:`<a class="btn main" href="${esc(href)}" target="_blank" rel="noopener" data-act="wa" data-q="${esc(it.id)}">${hasPh(c.phone)?'Send on WhatsApp':'WhatsApp: pick her chat'}</a>`}${hasPh(c.phone)?'':`<button class="btn" data-act="edit" data-id="${esc(c.id)}">Add her phone</button>`}<button class="btn" data-act="copymsg" data-q="${esc(it.id)}">Copy</button>${slot?`<button class="btn" data-act="book" data-id="${esc(c.id)}" data-date="${slot.date}" data-time="${slot.time}">Book ${DS[parse(slot.date).getDay()]} ${slot.time}</button>`:''}<button class="btn" data-act="skip" data-q="${esc(it.id)}">Skip</button></div></div>`}
+const KEASY={remind:'Reminder to come back',thanks:'Her card after today',welcome:'Welcome card',confirm:'Booking confirmation'};
+function renderMsgs(){const box=$('msgbox'),ae=document.activeElement;if(ae&&box.contains(ae)&&ae.tagName==='TEXTAREA')return;
+ const q=queue();
+ if(!q.length){const h=[];for(const c of Object.values(clients))for(const l of c.log||[])h.push({c,l});h.sort((a,b)=>b.l.at.localeCompare(a.l.at));
+  box.innerHTML=`<div class="yay"><div class="tk">✓</div><p class="bigq">All sent!</p><p class="muted">New messages appear here by themselves: after a visit, after a booking, and when a client’s gels are ${S.rw} weeks old.</p></div>
+  <div class="col"><a class="hugebtn ghost" href="#home">Home</a><button class="btn" data-act="test">Send me a test</button></div>
+  ${h.length?`<div class="sec"><h2>Sent lately</h2><div class="hist">${h.slice(0,8).map(({c,l})=>`<div><span>${esc(c.name)} · ${KEASY[l.k]||esc(l.k)}</span><span class="muted">${l.how==='skipped'?'skipped':'sent'} ${fmt(l.at)}</span></div>`).join('')}</div></div>`:''}`;return}
+ const it=q[0],c=it.c,txt=compose(it.k,c,it.b),href=waHref(c.phone,txt),isCard=it.k==='thanks'||it.k==='welcome',slot=it.k==='remind'?findSlot(c):null,canSave=dlNs!==null;
+ box.innerHTML=`<p class="muted" style="margin:0;font-weight:700">${q.length===1?'Last one!':q.length+' messages to send'}</p><p class="bigq">${esc(c.name)}</p><p class="kind">${KEASY[it.k]} · in ${LANG[c.lang]}</p>
+ ${isCard?'<img id="pic" class="pic" alt="Picture of her loyalty card">':''}
+ <div class="bubble" id="m-text">${esc(txt)}</div><textarea id="m-edit" class="ta" rows="7" hidden aria-label="Change the message">${esc(txt)}</textarea>
+ <div class="col">${isCard&&canShareFiles()?`<button class="hugebtn" data-act="sharecard" data-id="${esc(c.id)}" data-q="${esc(it.id)}">Send her card</button><p class="small muted" style="margin:0;text-align:center">Pick WhatsApp, then her chat. The picture and the message go together.</p>`:''}${isCard&&canSave&&!canShareFiles()?`<button class="hugebtn ghost" data-act="savepic" data-id="${esc(c.id)}">1. Save her card picture</button>`:''}
+ <a class="hugebtn${isCard&&canShareFiles()?' ghost':''}" id="m-send" href="${esc(href)}" target="_blank" rel="noopener" data-act="wa" data-q="${esc(it.id)}">${isCard&&canShareFiles()?'Text only':(isCard&&canSave?'2. ':'')+'Send on WhatsApp'}</a>
+ ${isCard&&!canShareFiles()?`<p class="small muted" style="margin:0">${canSave?'In WhatsApp, tap the paperclip, then Gallery, and add the card picture.':'Take a screenshot of the card first. In WhatsApp, tap the paperclip, then Gallery, and add it.'}</p>`:''}
+ ${hasPh(c.phone)?'':`<p class="small muted" style="margin:0">No phone saved for ${esc(first(c.name))}, so WhatsApp will ask you to pick her chat.</p><button class="btn" data-act="edit" data-id="${esc(c.id)}">Add her phone</button>`}
+ ${slot?`<button class="btn" data-act="book" data-id="${esc(c.id)}" data-date="${slot.date}" data-time="${slot.time}">Book her usual: ${DS[parse(slot.date).getDay()]} ${slot.time}</button>`:''}
+ <div class="actions" style="margin:0"><button class="btn" data-act="medit">Change the words</button><button class="btn" data-act="skip" data-q="${esc(it.id)}">Skip this one</button></div></div>`;
+ $('m-edit').addEventListener('input',()=>{$('m-send').href=waHref(c.phone,$('m-edit').value);$('m-text').textContent=$('m-edit').value});
+ if(isCard)showPic(c)}
+function sv(path,v){const p=path.split('.');let o=S;while(p.length>1)o=o[p.shift()];o[p[0]]=v}
+const gv=path=>path.split('.').reduce((o,k)=>o?.[k],S);
+const inp=(k,label,type='text',extra='')=>`<label>${label}<input data-k="${k}" type="${type}" value="${esc(gv(k)??'')}" ${extra}></label>`;
+const tog=(k,label)=>`<label class="tg full"><input type="checkbox" data-k="${k}" ${gv(k)?'checked':''}>${label}</label>`;
+let tk='remind',tl='en';
+function renderSettings(){
+ if($('sets').contains(document.activeElement)&&document.activeElement!==document.body)return;
+ const sample=Object.values(clients).some(c=>c.sample)||Object.values(bookings).some(b=>b.sample);
+ $('sets').innerHTML=`
+ <div class="panel"><h2>Salon and phones</h2><p class="muted">Numbers with country code. A Cyprus number like 99 123456 becomes +357 99 123456.</p><div class="form">
+  ${inp('salonPhone','Salon WhatsApp number (clients message this)','tel','inputmode="tel" placeholder="+357 99 123456"')}
+  ${inp('ownerPhone','Your own number (for test messages)','tel','inputmode="tel" placeholder="+357 99 654321"')}
+  ${inp('cc','Default country code','text','inputmode="numeric" maxlength="4"')}
+  <label>Language for new clients<select data-k="defLang">${Object.entries(LANG).map(([k,l])=>`<option value="${k}" ${S.defLang===k?'selected':''}>${l}</option>`).join('')}</select></label></div></div>
+ <div class="panel"><h2>Teo on your phone</h2><p class="muted">Teo is an app on this phone. When Claude changes it, the new version arrives by itself the next time you open Teo with internet.</p>
+ <div class="actions"><button class="btn main" data-act="install">Install Teo</button><button class="btn" data-act="copyurl">Copy Teo’s link</button><button class="btn" data-act="test">Send me a test</button></div>
+ <p class="small muted" style="margin:10px 0 0">If “Install Teo” does nothing: in Chrome tap the three dots ⋮ at the top right, then “Install app” or “Add to Home screen”, then “Install”.</p></div>
+ <div class="panel"><h2>Backups</h2><p class="muted">Your clients are saved on this phone only. Save a backup every week and keep it somewhere safe, for example send it to yourself on WhatsApp or save it to Google Drive.${S.lastBackup?` Last backup: ${fmt(S.lastBackup)}.`:' No backup yet.'}</p>
+ <div class="actions"><button class="btn main" data-act="backup">Save a backup</button><button class="btn" data-act="restore">Restore a backup</button></div><input type="file" id="restorefile" accept=".json,application/json" hidden></div>
+ <div class="panel"><h2>Loyalty card</h2><p class="muted">The three rules from the video: welcome stamps, a halfway reward and a free set.</p><div class="form">
+  <label>Stamps on a card<select data-k="size">${[8,10,12].map(n=>`<option ${S.size===n?'selected':''}>${n}</option>`).join('')}</select></label>
+  <label>Welcome stamps for a new client<select data-k="welcome">${[0,1,2,3].map(n=>`<option ${S.welcome===n?'selected':''}>${n}</option>`).join('')}</select></label>
+  ${inp('half','Halfway reward at stamp','number','min="2" max="11"')}<span></span>
+  ${['en','el','ru'].map(L=>inp('halfR.'+L,'Halfway reward ('+LANG[L]+')')).join('')}
+  ${['en','el','ru'].map(L=>inp('final.'+L,'Final reward ('+LANG[L]+')')).join('')}
+  ${tog('every','Every new card starts with the welcome stamps')}</div></div>
+ <div class="panel"><h2>Opening hours</h2><div class="form">
+  ${inp('open','Opens','time','step="1800"')}${inp('close','Last appointment ends','time','step="1800"')}
+  <label>Appointment length<select data-k="slot">${[30,45,60,90].map(n=>`<option value="${n}" ${S.slot===n?'selected':''}>${n} minutes</option>`).join('')}</select></label><span></span>
+  <div class="full fl">Open days<div class="seg">${[1,2,3,4,5,6,0].map(d=>`<label><input type="checkbox" data-day="${d}" ${S.days.includes(d)?'checked':''}>${DS[d]}</label>`).join('')}</div></div></div></div>
+ <div class="panel"><h2>Messages</h2><p class="muted">Teo writes each message in the client’s language. Gels: infill due after ${S.iw} weeks, reminder after ${S.rw} weeks with no booking.</p><div class="form">
+  ${inp('iw','Infill due after (weeks)','number','min="1" max="8"')}${inp('rw','Remind after (weeks, no booking)','number','min="1" max="12"')}
+  ${tog('on.remind','Infill reminders')}${tog('on.thanks','Send her card after every visit')}${tog('on.confirm','Booking confirmations')}
+  <label>Message<select id="tk">${Object.entries(KINDS).map(([k,l])=>`<option value="${k}" ${tk===k?'selected':''}>${l}</option>`).join('')}</select></label>
+  <label>Language<select id="tl">${Object.entries(LANG).map(([k,l])=>`<option value="${k}" ${tl===k?'selected':''}>${l}</option>`).join('')}</select></label>
+  <label class="full">Text<textarea id="tt"></textarea></label>
+  <div class="full fl">Preview<div class="prev" id="tp"></div></div>
+  <p class="full small muted" style="margin:0">Words in curly brackets fill in by themselves: {name} {weeks} {day} {hour} {time} {date} {stamps} {size} {bar} {progress} {card}</p>
+  <div class="full"><button class="btn" type="button" data-act="resetTpl">Reset this message</button></div></div></div>
+ <div class="panel"><h2>Client cards</h2><p class="muted">After each visit, Teo sends her a picture of her card with the message, plus a link to her own card page. The page opens on any phone, with no app and no sign-in.</p>
+ <div class="actions"><a class="btn" href="${esc(cardLink({name:'Sofia',stamps:4,lang:'en',visits:[]}))}" target="_blank" rel="noopener">Open a sample card</a></div></div>
+ <div class="panel"><h2>Apple and Google Wallet</h2><p class="muted" style="margin:0">Real Wallet passes need an Apple Developer account ($99 a year, about 1 to 2 days to approve) and a Google Wallet issuer account, which stays in test mode until Google approves it. When you have them, Claude can connect them. Until then, her card link does the same job.</p></div>
+ <div class="panel"><h2>Your data</h2><div class="actions" style="margin-top:0"><button class="btn" data-act="csv">Copy client list (for Excel)</button><button class="btn" data-act="howitworks">How Teo fills your calendar</button>${sample?'<button class="btn hot" data-act="clearSample">Remove sample clients</button>':''}</div></div>`;
+ tplSync();
+}
+function tplSync(){const t=$('tt');if(!t)return;t.value=(S.msgs?.[tk]?.[tl])||TPL[tk][tl];tplPrev()}
+function tplPrev(){const p=$('tp');if(!p)return;const c={id:'',name:{en:'Sofia',el:'Σοφία',ru:'София'}[tl],lang:tl,stamps:tk==='welcome'?S.welcome:4,usualDay:4,usualTime:'16:00',cards:0,artRedeemed:false,visits:[{d:iso(addDays(today(),-28)),t:'16:00'}]};
+ const old=S.msgs?.[tk]?.[tl];S.msgs[tk]=S.msgs[tk]||{};S.msgs[tk][tl]=$('tt').value;p.textContent=compose(tk,c,{date:iso(addDays(today(),1)),time:'16:00'});if(old===undefined)delete S.msgs[tk][tl];else S.msgs[tk][tl]=old}
+
+const VIEWS=['home','stamp','book','clients','calendar','messages','salon'];
+function view(){let v=location.hash.slice(1);if(v==='reminders')v='messages';if(v==='card'||v==='settings')v='salon';if(v==='today')v='home';if(!VIEWS.includes(v))v='home';
+ VIEWS.forEach(x=>$('v-'+x).classList.toggle('on',x===v));return v}
+let hotReg=false;
+function render(){
+ const v=view();
+ $('samplebar').hidden=!(Object.values(clients).some(c=>c.sample)||Object.values(bookings).some(b=>b.sample));
+ $('topbar').hidden=v==='home';if(v!=='stamp'&&v!=='book')setBack('');
+ if(v==='home')renderHome();if(v==='stamp')renderStamp();if(v==='book')renderBook();if(v==='clients')renderClients();if(v==='calendar')renderCal();if(v==='messages')renderMsgs();if(v==='salon')renderSettings();
+ if(!hotReg&&hot?.snapshot){hotReg=true;hot.snapshot(()=>({calDay,sel,filter}))}
+}
+
+/* ---------- saving ---------- */
+const LS='teo-data-v1';
+function saveLocal(){try{localStorage.setItem(LS,JSON.stringify({app:'teo',v:1,at:new Date().toISOString(),clients,bookings,settings:S}));setStatus('Saved on this phone')}
+ catch(e){setStatus('Not saved: phone storage is full');toast('Teo could not save. Save a backup in Settings now.')}}
+let saveT;function write(){clearTimeout(saveT);saveT=setTimeout(saveLocal,120)}
+const putC=c=>{clients[c.id]=normC(c);write('clients/'+c.id,clients[c.id]);render()};
+const delC=id=>{delete clients[id];write('clients/'+id,null);render()};
+const putB=b=>{bookings[b.id]=b;write('bookings/'+b.id,b);render()};
+const delB=id=>{delete bookings[id];write('bookings/'+id,null);render()};
+let sT;function saveS(quiet){clearTimeout(sT);sT=setTimeout(()=>{write('config/settings',S);if(!quiet){$('s-saved').textContent='Saved';setTimeout(()=>$('s-saved').textContent='',1800)}},450)}
+
+/* ---------- actions ---------- */
+function addVisit(c,v,bid,quiet){
+ const before=clone(c),x=clone(c);x.visits=[...x.visits,v];x.remindedAt=null;if(x.stamps<S.size)x.stamps++;
+ const u=usualOf(x.visits);if(u&&x.visits.length>1)Object.assign(x,u);if(S.on.thanks)x.pendingThanks=true;
+ const bk=(bid&&bookings[bid])||Object.values(bookings).find(b=>b.clientId===x.id&&b.date===v.d&&b.status!=='done'),bkB=bk?clone(bk):null;
+ lastPop=x.id;sel=x.id;putC(x);if(bk)putB({...clone(bk),status:'done'});
+ const r=ready(x),extra=r.includes('free')?` · ${cap(R('final','en'))} unlocked`:x.stamps===S.half&&!x.artRedeemed?` · ${cap(R('halfR','en'))} unlocked`:'';
+ const nx=clients[x.id],offer=nx.consent!==false&&S.on.thanks,undo=()=>{putC(before);if(bkB)putB(bkB)};if(quiet)return undo;
+ toast(`${first(x.name)}: ${x.stamps}/${S.size} stamps${extra}`,()=>{putC(before);if(bkB)putB(bkB)},offer?{label:'Send her card',fn:()=>cardSheet(x.id)}:null)}
+const visitNow=(c,quiet)=>{const bk=todaysBooking(c);return addVisit(c,{d:iso(today()),t:bk?bk.time:hm(Math.floor(nowM()/S.slot)*S.slot),s:bk?bk.service:(c.gel?'Gel infill':'Gel manicure')},bk?.id,quiet)};
+const quickVisit=c=>addVisit(c,{d:iso(today()),t:hm(Math.floor(nowM()/S.slot)*S.slot),s:c.gel?'Gel infill':'Gel manicure'});
+function clientForm(c,o={}){
+ const e=!!c;c=c||{name:o.name||'',phone:'',lang:S.defLang,gel:true,consent:true,usualDay:o.day??today().getDay(),usualTime:o.time||slots().find(t=>mins(t)>nowM())||slots()[0],notes:''};
+ openSheet(`<div class="bh"><h2>${e?'Edit '+esc(first(c.name)):'New client'}</h2><button class="btn" data-act="close">Close</button></div>
+ ${e?'':`<p class="muted" style="margin-top:-6px">Her card starts with ${S.welcome} welcome stamps.</p>`}
+ <form class="form" id="cform"><label class="full">Name<input id="f-name" required value="${esc(c.name)}" autocomplete="off"></label>
+ <label class="full">Phone (WhatsApp)<input id="f-phone" type="tel" inputmode="tel" placeholder="99 123456 or +357 99 123456" value="${esc(c.phone||'')}"></label>
+ <div class="full fl">Her language<div class="seg">${Object.entries(LANG).map(([k,l])=>`<label><input type="radio" name="f-lang" value="${k}" ${c.lang===k?'checked':''}>${l}</label>`).join('')}</div></div>
+ <label>Usual day<select id="f-day">${[1,2,3,4,5,6,0].map(d=>`<option value="${d}" ${Number(c.usualDay)===d?'selected':''}>${DAY[d]}</option>`).join('')}</select></label>
+ <label>Usual time<select id="f-time">${slots().map(t=>`<option ${c.usualTime===t?'selected':''}>${t}</option>`).join('')}</select></label>
+ <label class="tg full"><input type="checkbox" id="f-gel" ${c.gel?'checked':''}>Gel client (infill reminders)</label>
+ <label class="tg full"><input type="checkbox" id="f-ok" ${c.consent!==false?'checked':''}>She’s happy to get messages on WhatsApp (ask her)</label>
+ ${e?`<label class="full">Notes<textarea id="f-notes" style="min-height:80px" placeholder="Shape, colour, allergies">${esc(c.notes||'')}</textarea></label>`:o.booking?'':`<label class="tg full"><input type="checkbox" id="f-now" checked>She’s here now: add today’s visit</label>`}
+ <div class="full actions"><button class="btn main big" type="submit">${e?'Save':'Create her card'}</button></div></form>`);
+ $('cform').onsubmit=ev=>{ev.preventDefault();const name=$('f-name').value.trim();if(!name)return;
+  const lang=(document.querySelector('input[name=f-lang]:checked')||{}).value||S.defLang,base={name,phone:normPhone($('f-phone').value),lang,usualDay:Number($('f-day').value),usualTime:$('f-time').value,gel:$('f-gel').checked,consent:$('f-ok').checked};
+  if(e){putC({...clone(c),...base,notes:$('f-notes').value.trim()});openClient(c.id);toast('Saved');return}
+  const now=!!$('f-now')?.checked,x=normC({id:'c'+uid(),...base,stamps:S.welcome,cards:0,artRedeemed:false,created:iso(today()),visits:now?[{d:iso(today()),t:hm(Math.floor(nowM()/S.slot)*S.slot),s:'Gel full set'}]:[],pendingThanks:now&&S.on.thanks&&base.consent});
+  if(o.booking){const b=bookings[o.booking];if(b){x.visits=[{d:b.date,t:b.time,s:b.service}];x.pendingThanks=S.on.thanks&&base.consent;x.usualDay=parse(b.date).getDay();x.usualTime=b.time;putB({...clone(b),clientId:x.id,name,status:'done'})}}
+  sel=x.id;lastPop=x.id;putC(x);openClient(x.id,true)};
+ setTimeout(()=>$('f-name')?.focus(),60)}
+function openClient(id,fresh){
+ const c=clients[id];if(!c)return;sel=id;const s=status(c),r=ready(c),b=upcoming(c),sl=findSlot(c);
+ const cardMsg=waHref(c.phone,compose(c.visits.length<=1&&!c.cards?'welcome':'thanks',c));
+ openSheet(`<div class="bh"><h2>${esc(c.name)}</h2><button class="btn" data-act="close">Close</button></div>
+ ${fresh?`<p class="chip ink" style="margin:-4px 0 12px">Card created · +${S.welcome} welcome stamps</p>`:''}${card(c,{pop:lastPop===c.id?c.stamps:0})}
+ <p style="margin:12px 0 0;display:flex;flex-wrap:wrap;gap:6px"><span class="chip ${chipFor(s)}">${esc(s.t)}</span>${rewardChip(c)}${c.cards?`<span class="chip">${c.cards} card${c.cards>1?'s':''} completed</span>`:''}</p>
+ <div class="qa"><button data-act="plus1" data-id="${esc(id)}"><b>+1</b>Stamp</button>
+ ${b?`<button data-act="booking" data-id="${esc(b.id)}"><b>${esc(b.time)}</b>${fmt(b.date)}</button>`:`<button data-act="bookfor" data-id="${esc(id)}"><b>+</b>Book</button>`}
+ <button data-act="cardpic" data-id="${esc(id)}"><b>♥</b>Send card</button>
+ ${digits(c.phone).length>=8?`<a href="https://wa.me/${digits(c.phone)}" target="_blank" rel="noopener"><b>✆</b>WhatsApp</a>`:`<button data-act="edit" data-id="${esc(id)}"><b>✆</b>Add phone</button>`}</div>
+ <div class="actions">${c.stamps?`<button class="btn" data-act="minus1" data-id="${esc(id)}" data-from="profile">−1 Remove a stamp</button>`:''}${r.includes('art')?`<button class="btn" style="border-color:var(--art)" data-act="art" data-id="${esc(id)}">Give ${esc(R('halfR','en'))}</button>`:''}${r.includes('free')?`<button class="btn" style="border-color:var(--gold)" data-act="free" data-id="${esc(id)}">Give ${esc(R('final','en'))} · new card</button>`:''}${!b&&sl?`<button class="btn" data-act="book" data-id="${esc(id)}" data-date="${sl.date}" data-time="${sl.time}">Book her usual: ${fmt(sl.date)} ${sl.time}</button>`:''}</div>
+ <dl class="facts"><dt>Phone</dt><dd>${c.phone?esc(c.phone):'not added'}</dd><dt>Language</dt><dd>${LANG[c.lang]}</dd><dt>Usually</dt><dd>${c.usualDay!=null?DAY[c.usualDay]+' at '+esc(c.usualTime||'?'):'not known yet'}</dd><dt>Messages</dt><dd>${c.consent!==false?'Yes, OK to message':'No messages'}${c.gel?' · gel reminders':''}</dd>${c.notes?`<dt>Notes</dt><dd>${esc(c.notes)}</dd>`:''}</dl>
+ <h3 class="sec" style="font-size:17px">Visits</h3><div class="vh">${c.visits.slice().reverse().map(v=>`<div><span>${fmt(v.d)} · ${esc(v.t)}</span><span class="muted">${esc(v.s)}</span></div>`).join('')||'<span class="muted">No visits yet.</span>'}</div>
+ <div class="actions"><button class="btn" data-act="visitform" data-id="${esc(id)}">Add a past visit</button><a class="btn" href="${esc(cardLink(c))}" target="_blank" rel="noopener">See her card page</a><button class="btn" data-act="edit" data-id="${esc(id)}">Edit</button><button class="btn" data-act="del" data-id="${esc(id)}">Delete</button></div>`)}
+function minusSheet(id,from){const c=clients[id];if(!c)return;if(!c.stamps){toast('Her card has no stamps to remove');return}
+ const today1=(c.visits||[]).some(v=>v.d===iso(today()));
+ openSheet(`<div class="bh"><h2>Remove a stamp</h2><button class="btn" data-act="minusno" data-id="${esc(c.id)}" data-from="${esc(from)}">Close</button></div>
+ <p class="bigq" style="font-size:26px">Take 1 stamp off ${esc(first(c.name))}’s card?</p>${card(c)}
+ <p style="font-size:18px;margin:14px 0 0">She has <b>${c.stamps}</b> now. After: <b>${c.stamps-1}</b>.</p>
+ ${today1?'<p class="muted" style="margin:6px 0 0">Today’s visit comes off too, so her reminders stay right.</p>':''}
+ <div class="col"><button class="hugebtn" data-act="minusgo" data-id="${esc(c.id)}" data-from="${esc(from)}">Yes, remove 1 stamp</button><button class="hugebtn ghost" data-act="minusno" data-id="${esc(c.id)}" data-from="${esc(from)}">No, keep it</button></div>`)}
+function removeStamp(id){const c=clients[id];if(!c||!c.stamps)return;
+ const before=clone(c),x=clone(c),ts=iso(today());x.stamps=Math.max(0,x.stamps-1);
+ let i=-1;for(let k=x.visits.length-1;k>=0;k--)if(x.visits[k].d===ts){i=k;break}
+ let bk=null,bkB=null;
+ if(i>=0){x.visits.splice(i,1);
+  if(!x.visits.some(v=>v.d===ts)){x.pendingThanks=false;bk=Object.values(bookings).find(b=>b.clientId===x.id&&b.date===ts&&b.status==='done');bkB=bk?clone(bk):null}
+  const u=usualOf(x.visits);if(u&&x.visits.length>1)Object.assign(x,u)}
+ lastPop=null;putC(x);if(bk)putB({...clone(bk),status:'booked'});
+ toast(`${first(x.name)}: ${x.stamps} of ${S.size} stamps`,()=>{putC(before);if(bkB)putB(bkB)})}
+function visitForm(c){openSheet(`<div class="bh"><h2>Past visit · ${esc(first(c.name))}</h2><button class="btn" data-act="close">Close</button></div>
+ <form class="form" id="vform"><label>Date<input id="v-d" type="date" value="${iso(today())}" max="${iso(today())}"></label><label>Time<select id="v-t">${slots().map(t=>`<option>${t}</option>`).join('')}</select></label>
+ <label class="full">Service<select id="v-s">${SERV.map(s=>`<option>${s}</option>`).join('')}</select></label><div class="full actions"><button class="btn main big" type="submit">Add visit · +1 stamp</button></div></form>`);
+ $('vform').onsubmit=ev=>{ev.preventDefault();addVisit(clients[c.id],{d:$('v-d').value||iso(today()),t:$('v-t').value,s:$('v-s').value});openClient(c.id)}}
+function bookingSheet(b){const c=b.clientId&&clients[b.clientId],done=b.status==='done',conf=c?waHref(c.phone,compose('confirm',c,b)):'';
+ openSheet(`<div class="bh"><h2>${esc(b.name)}</h2><button class="btn" data-act="close">Close</button></div>
+ <p style="margin-top:0"><b>${fmtLong(b.date)} at ${esc(b.time)}</b> · ${esc(b.service)}${done?' · checked in':''}</p>${c?card(c):'<p class="muted">Not on a loyalty card yet.</p>'}
+ <div class="actions">${done?'':c?`<button class="btn main big" data-act="checkin" data-id="${esc(b.id)}">Check in · +1 stamp</button>`:`<button class="btn main big" data-act="signup" data-id="${esc(b.id)}">Check in · start her card (+${S.welcome})</button>`}
+ ${conf&&!done?`<a class="btn" href="${esc(conf)}" target="_blank" rel="noopener" data-act="wa" data-q="confirm:${esc(b.id)}">Send confirmation</a>`:''}${c?`<button class="btn" data-act="open" data-id="${esc(c.id)}">Her card</button>`:''}
+ ${done?'':`<button class="btn" data-act="move" data-id="${esc(b.id)}">Move</button>`}<button class="btn" data-act="cancel" data-id="${esc(b.id)}">${done?'Remove':'Cancel booking'}</button></div>`)}
+function bookForm(o={}){
+ const ex=o.bookingId&&bookings[o.bookingId],pre=o.clientId&&clients[o.clientId],cs=Object.values(clients).sort((a,b)=>a.name.localeCompare(b.name));
+ const ps=pre&&findSlot(pre),date=o.date||ex?.date||ps?.date||defDay(),time=o.time||ex?.time||ps?.time||slots()[0];
+ openSheet(`<div class="bh"><h2>${ex?'Move booking':'New booking'}</h2><button class="btn" data-act="close">Close</button></div>
+ <form class="form" id="bform">${ex||pre?`<p class="full" style="margin:0"><b>${esc((ex||pre).name)}</b></p>`:`<label class="full">Client<select id="b-c"><option value="">Someone new</option>${cs.map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('')}</select></label><label class="full" id="b-nl">Her name<input id="b-n" autocomplete="off"></label>`}
+ <label>Day<input id="b-d" type="date" value="${esc(date)}" min="${iso(today())}"></label><label>Time<select id="b-t">${[...new Set([...slots(),time])].sort((a,b)=>mins(a)-mins(b)).map(t=>`<option ${t===time?'selected':''}>${esc(t)}</option>`).join('')}</select></label>
+ <label class="full">Service<select id="b-s">${SERV.map(s=>`<option ${s===(ex?.service||'Gel infill')?'selected':''}>${s}</option>`).join('')}</select></label>
+ <p class="full small" id="b-w" style="margin:0;color:var(--red);font-weight:700"></p><div class="full actions"><button class="btn main big" type="submit">${ex?'Save':'Book'}</button></div></form>`);
+ const chk=()=>{const t=taken($('b-d').value,$('b-t').value,ex?.id);$('b-w').textContent=t?'That time is already booked. Pick another.':'';return !t};
+ $('b-d').onchange=chk;$('b-t').onchange=chk;chk();
+ if($('b-c'))$('b-c').onchange=()=>{$('b-nl').hidden=!!$('b-c').value};
+ $('bform').onsubmit=ev=>{ev.preventDefault();if(!chk())return;const d=$('b-d').value,t=$('b-t').value,s=$('b-s').value;
+  if(ex){putB({...clone(ex),date:d,time:t,service:s,confirm:ex.clientId&&S.on.confirm?'pending':ex.confirm});closeSheet();toast(`Moved to ${fmt(d)} ${t}`);return}
+  const c=pre||clients[$('b-c')?.value],name=c?c.name:$('b-n').value.trim();if(!name)return;
+  const b={id:'b'+uid(),clientId:c?c.id:null,name,date:d,time:t,service:s,status:'booked',confirm:c&&S.on.confirm&&c.consent!==false?'pending':null};putB(b);closeSheet();booked(b)}}
+function booked(b){const c=b.clientId&&clients[b.clientId],href=c&&b.confirm==='pending'?waHref(c.phone,compose('confirm',c,b)):'';
+ toast(`${first(b.name)} booked ${fmt(b.date)} ${b.time}`,()=>delB(b.id),href?{label:'Send confirmation',href,q:'confirm:'+b.id}:null)}
+function bookUsual(c,date,time){if(taken(date,time)){toast('That time was just taken');return}
+ const b={id:'b'+uid(),clientId:c.id,name:c.name,date,time,service:c.gel?'Gel infill':'Gel manicure',status:'booked',confirm:S.on.confirm&&c.consent!==false?'pending':null};putB(b);closeSheet();booked(b)}
+function sendAllStart(){const q=queue();if(!q.length)return;sq={ids:q.map(x=>x.id),i:0};showSQ()}
+let sq=null;
+function showSQ(){
+ while(sq&&sq.i<sq.ids.length&&!itemFrom(sq.ids[sq.i]))sq.i++;
+ if(!sq||sq.i>=sq.ids.length){sq=null;closeSheet();toast('All messages done');return}
+ const it=itemFrom(sq.ids[sq.i]),c=it.c,txt=compose(it.k,c,it.b),href=waHref(c.phone,txt);
+ openSheet(`<div class="bh"><h2>${sq.i+1} of ${sq.ids.length}</h2><button class="btn" data-act="close">Stop</button></div>
+ <p style="margin-top:0"><b>${esc(c.name)}</b> · ${KINDS[it.k]} · ${LANG[c.lang]}</p>${it.k==='thanks'||it.k==='welcome'?`<img id="pic" class="pic" alt="Picture of her loyalty card">${dlNs===null?'':`<div class="actions"><button class="btn" data-act="savepic" data-id="${esc(c.id)}">Save card picture</button></div>`}<p class="small muted">${dlNs===null?'Take a screenshot of the card':'Save the picture'}, then send the message. In WhatsApp, tap the paperclip, then Gallery, and add the card.</p>`:''}<textarea id="sq-t" class="ta" rows="6" aria-label="Message">${esc(txt)}</textarea>
+ <div class="actions"><a class="btn main big" id="sq-a" href="${esc(href)}" target="_blank" rel="noopener" data-act="sqsend">${hasPh(c.phone)?'Send on WhatsApp':'Open WhatsApp and pick her chat'}</a><button class="btn" data-act="sqcopy">Copy</button><button class="btn" data-act="sqskip">Skip</button></div>
+ <p class="small muted">After you send it in WhatsApp, come back here. The next one will be ready.</p>`);
+ $('sq-t').addEventListener('input',()=>{const a=$('sq-a');if(a)a.href=waHref(c.phone,$('sq-t').value)});
+ if($('pic'))showPic(c)}
+/* ---------- card picture ---------- */
+const PIC={hi:{en:n=>`Hi ${n}!`,el:n=>`Γεια σου ${n}!`,ru:n=>`Здравствуйте, ${n}!`},rw:{en:'YOUR REWARDS',el:'ΤΑ ΔΩΡΑ ΣΟΥ',ru:'ВАШИ ПОДАРКИ'},
+ st:{en:'Stamp',el:'Σφραγίδα',ru:'Штамп'},nx:{en:'NEXT VISIT',el:'ΤΟ ΕΠΟΜΕΝΟ ΡΑΝΤΕΒΟΥ ΣΟΥ',ru:'СЛЕДУЮЩИЙ ВИЗИТ'}};
+let dlNs;
+function getDl(){dlNs={save:async({filename,data})=>{const u=URL.createObjectURL(data instanceof Blob?data:new Blob([data]));const a=document.createElement('a');a.href=u;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);return {status:'saved'}}};return Promise.resolve(dlNs)}
+let shareOK=null;function canShareFiles(){if(shareOK===null){try{shareOK=!!navigator.canShare&&navigator.canShare({files:[new File([new Blob(['x'],{type:'image/png'})],'t.png',{type:'image/png'})]})}catch(e){shareOK=false}}return shareOK}
+async function shareCard(id,qid){const c=clients[id];if(!c)return;const kind=c.visits.length<=1&&!c.cards?'welcome':'thanks',txt=compose(kind,c);
+ let bl=pic.id===c.id?pic.blob:null;if(!bl){showPic(c);bl=await pic.p}
+ if(!bl){toast('The picture isn’t ready, try again');return}
+ const nm=first(c.name).replace(/[^\p{L}\p{N}]/gu,'')||'client',f=new File([bl],`Teo card ${nm}.png`,{type:'image/png'});
+ try{await navigator.share({files:[f],text:txt});const it=itemFrom(qid||'thanks:'+c.id);if(it)markDone(it,'sent');toast('Card sent ✓')}
+ catch(e){if(e?.name!=='AbortError')toast('Sharing didn’t open. Tap “Text only” instead.')}}
+function rr(x,X,Y,w,h,r){x.beginPath();x.moveTo(X+r,Y);x.arcTo(X+w,Y,X+w,Y+h,r);x.arcTo(X+w,Y+h,X,Y+h,r);x.arcTo(X,Y+h,X,Y,r);x.arcTo(X,Y,X+w,Y,r);x.closePath()}
+function lines(x,t,max){const out=[];let cur='';for(const w of String(t).split(' ')){const n=cur?cur+' '+w:w;if(cur&&x.measureText(n).width>max){out.push(cur);cur=w}else cur=n}if(cur)out.push(cur);return out}
+function sp(x,v){try{x.letterSpacing=v}catch(e){}}
+async function cardPicture(c){
+ try{await Promise.all(['900 100px Archivo','800 60px Manrope','600 40px Manrope','500 30px "IBM Plex Mono"'].map(f=>document.fonts.load(f)))}catch(e){}
+ const L=LANG[c.lang]?c.lang:'en',W=1080,cv=document.createElement('canvas'),x=cv.getContext('2d'),b=c.id?upcoming(c):null,M=80;
+ x.font='600 40px Manrope, sans-serif';const pl=lines(x,progress(c,L),W-2*M);
+ const cols=Math.ceil(S.size/2),gx=110,gw=W-220,sw=gw/cols,sc=Math.min(sw*0.52/24,4),nh=32*sc,cardY=150+pl.length*54+40,cardH=Math.round(250+2*nh+72+130),below=cardY+cardH+70,H=below+(b?140:0)+190+110;
+ cv.width=W;cv.height=H;x.textBaseline='alphabetic';
+ x.fillStyle='#f7e6ec';x.fillRect(0,0,W,H);
+ let fs=68;x.font=`800 ${fs}px Manrope, sans-serif`;const hi=PIC.hi[L](first(c.name));while(fs>40&&x.measureText(hi).width>W-2*M){fs-=4;x.font=`800 ${fs}px Manrope, sans-serif`}
+ x.fillStyle='#2b0d1c';x.fillText(hi,M,120);
+ x.font='600 40px Manrope, sans-serif';x.fillStyle='#6b3a52';pl.forEach((l,i)=>x.fillText(l,M,186+i*54));
+ const cx=60,cw=W-120;x.save();x.shadowColor='rgba(110,18,51,.22)';x.shadowBlur=60;x.shadowOffsetY=24;x.fillStyle='#fbf6f8';rr(x,cx,cardY,cw,cardH,44);x.fill();x.restore();
+ x.fillStyle='#7a1239';x.font='900 112px Archivo, sans-serif';sp(x,'14px');x.fillText('TEO',cx+56,cardY+150);
+ x.font='500 30px "IBM Plex Mono", monospace';sp(x,'5px');x.fillStyle='#8b6a78';x.fillText('NAIL STUDIO',cx+60,cardY+198);
+ const n=Math.min(c.stamps||0,S.size),cnt=`${n}/${S.size}`;x.textAlign='right';x.fillStyle='#3a0a1f';x.fillText(cnt,cx+cw-52,cardY+82);
+ const cw2=x.measureText(cnt).width;x.fillStyle='#8b6a78';x.fillText('STAMPS ',cx+cw-52-cw2,cardY+82);x.textAlign='left';
+ const P=new Path2D(NAIL),HL=new Path2D('M8 6Q10 3.5 13 4');
+ for(let i=1;i<=S.size;i++){const col=(i-1)%cols,row=Math.floor((i-1)/cols),mx=gx+col*sw+sw/2,top=cardY+250+row*(nh+72),on=i<=n,art=i===S.half,fr=i===S.size;
+  x.save();x.translate(mx-12*sc,top);x.scale(sc,sc);x.fillStyle=on?(art?'#a77be6':'#e2578c'):'#ffffff';x.fill(P);
+  if(on){x.strokeStyle='rgba(255,255,255,.55)';x.lineWidth=2;x.lineCap='round';x.stroke(HL)}else{x.strokeStyle='#e6d6dd';x.lineWidth=1;x.stroke(P)}x.restore();
+  if(art||fr){x.font='500 26px "IBM Plex Mono", monospace';sp(x,'3px');x.textAlign='center';x.fillStyle=art?'#a77be6':'#b7861f';x.fillText(art?'ART':'FREE',mx,top+nh+40);x.textAlign='left'}}
+ x.font='500 28px "IBM Plex Mono", monospace';sp(x,'4px');x.fillStyle='#8b6a78';x.fillText(`${S.size}TH SET FREE`,cx+56,cardY+cardH-46);
+ x.textAlign='right';x.fillText(first(c.name).toUpperCase(),cx+cw-52,cardY+cardH-46);x.textAlign='left';
+ let y=below;
+ if(b){x.font='500 28px "IBM Plex Mono", monospace';sp(x,'4px');x.fillStyle='#8b6a78';x.fillText(PIC.nx[L],M,y);
+  sp(x,'0px');x.font='700 44px Manrope, sans-serif';x.fillStyle='#2b0d1c';x.fillText(cap(new Intl.DateTimeFormat(LOC[L],{weekday:'long',day:'numeric',month:'long'}).format(parse(b.date)))+', '+b.time,M,y+60);y+=140}
+ x.font='500 28px "IBM Plex Mono", monospace';sp(x,'4px');x.fillStyle='#8b6a78';x.fillText(PIC.rw[L],M,y);sp(x,'0px');
+ [[S.half,R('halfR',L),'#a77be6',c.artRedeemed],[S.size,R('final',L),'#e3ae45',false]].forEach(([k,t,col,done],i)=>{const yy=y+62+i*62;
+  x.fillStyle=col;x.beginPath();x.arc(M+14,yy-14,13,0,Math.PI*2);x.fill();x.font='600 40px Manrope, sans-serif';x.fillStyle='#2b0d1c';x.fillText(`${PIC.st[L]} ${k} · ${t}${done?' ✓':''}`,M+44,yy)});
+ x.font='500 28px "IBM Plex Mono", monospace';sp(x,'3px');x.fillStyle='#8b6a78';x.fillText('TEO NAIL STUDIO'+(S.salonPhone?'  ·  '+S.salonPhone:''),M,H-60);
+ return await new Promise(res=>cv.toBlob(res,'image/png'));
+}
+let pic={id:null,p:null,url:null,blob:null};
+function showPic(c){const p=cardPicture(c);pic={id:c.id,p,url:pic.url,blob:null};p.then(bl=>{if(!bl||pic.p!==p)return;pic.blob=bl;if(pic.url)URL.revokeObjectURL(pic.url);pic.url=URL.createObjectURL(bl);const im=$('pic');if(im)im.src=pic.url})}
+function cardSheet(id){const c=clients[id];if(!c)return;getDl();
+ const txt=compose(c.visits.length<=1&&!c.cards?'welcome':'thanks',c),href=waHref(c.phone,txt);
+ if(canShareFiles()){openSheet(`<div class="bh"><h2>Send ${esc(first(c.name))} her card</h2><button class="btn" data-act="close">Close</button></div>
+ <img id="pic" class="pic" alt="Picture of her loyalty card">
+ <div class="col"><button class="hugebtn" data-act="sharecard" data-id="${esc(c.id)}" data-q="thanks:${esc(c.id)}">Send her card</button>
+ <p class="small muted" style="margin:0;text-align:center">Pick WhatsApp, then ${esc(first(c.name))}’s chat. The picture and the message go together.</p>
+ <a class="hugebtn ghost" href="${esc(href)}" target="_blank" rel="noopener" data-act="wa" data-q="thanks:${esc(c.id)}">Text only</a></div>`);showPic(c);return}
+ openSheet(`<div class="bh"><h2>Send ${esc(first(c.name))} her card</h2><button class="btn" data-act="close">Close</button></div>
+ <img id="pic" class="pic" alt="Picture of her loyalty card">
+ <ol class="picsteps">${dlNs===null?'<li><b>Take a screenshot of the card above</b>It goes into your phone’s gallery.</li>':`<li><b>Save the picture</b><button class="btn main" data-act="savepic" data-id="${esc(c.id)}">Save card picture</button></li>`}
+ <li><b>Open her WhatsApp chat</b><a class="btn${dlNs===null?' main':''}" href="${esc(href)}" target="_blank" rel="noopener" data-act="wa" data-q="thanks:${esc(c.id)}">${hasPh(c.phone)?'Open WhatsApp':'Open WhatsApp and pick her chat'}</a><span class="small muted" style="display:block;margin-top:6px">The message with her stamps is already written.</span></li>
+ <li><b>Add the picture and send</b>In WhatsApp, tap the paperclip, then Gallery, and choose the card.</li></ol>`);
+ showPic(c)}
+async function savePic(c){const dl=await getDl();if(!dl){toast('Take a screenshot of the card instead');return}
+ if(pic.id!==c.id||!pic.p)showPic(c);const bl=await pic.p;if(!bl){toast('The picture isn’t ready, try again');return}
+ const nm=first(c.name).replace(/[^\p{L}\p{N}]/gu,'')||'client';
+ try{await dl.save({filename:`Teo card ${nm}.png`,data:bl});toast('Card picture saved. Now open WhatsApp.')}
+ catch(e){const k=e?.code;if(k==='declined')toast('Not saved');else if(k==='rate_limited')toast('One moment, then try again');
+  else{dlNs=null;toast('This phone can’t save it from here. Take a screenshot of the card instead.')}}}
+function testSheet(L){
+ if(digits(S.ownerPhone).length<8){toast('Add your own number in Settings first');location.hash='salon';return}
+ L=L||S.defLang;const c={id:'',name:{en:'Sofia',el:'Σοφία',ru:'София'}[L],lang:L,stamps:5,usualDay:4,usualTime:'16:00',cards:0,artRedeemed:false,visits:[{d:iso(addDays(today(),-28)),t:'16:00'},{d:iso(addDays(today(),-56)),t:'16:00'}]};
+ const b={date:iso(addDays(today(),1)),time:'16:00'};
+ openSheet(`<div class="bh"><h2>Send me a test</h2><button class="btn" data-act="close">Close</button></div>
+ <div class="seg" style="margin-bottom:12px">${Object.entries(LANG).map(([k,l])=>`<label><input type="radio" name="tl2" value="${k}" ${k===L?'checked':''} data-act="testlang">${l}</label>`).join('')}</div>
+ <p class="muted" style="margin-top:0">Each button opens WhatsApp to your own number (${esc(S.ownerPhone)}) with the message ready. These use a pretend client called ${esc(c.name)}.</p>
+ <div class="list">${['remind','thanks','confirm'].map(k=>`<div class="msg"><div class="mh"><b>${KINDS[k]}</b></div><p class="mt">${esc(compose(k,c,b))}</p><div class="actions"><a class="btn main" href="${esc(waHref(S.ownerPhone,compose(k,c,b)))}" target="_blank" rel="noopener" data-act="testsent">Send to me</a></div></div>`).join('')}</div>`)}
+function howCards(){openSheet(`<div class="bh"><h2>Make client cards public</h2><button class="btn" data-act="close">Close</button></div>
+ <p style="margin-top:0">Until you do this, clients see their card as text in WhatsApp, with no link. The card page holds no client data: each client’s link carries only her first name and stamps. Do this once:</p>
+ <div class="steps3"><div><b>1. Open the Teo card page</b>If it says “Sign in to view this page”, tap Sign in and use the account you use for Claude.<a class="btn" style="margin-top:8px" href="${esc(String(S.cardUrl).split('#')[0])}" target="_blank" rel="noopener">Open Teo card</a></div>
+ <div><b>2. Tap Share and choose “Anyone with the link”</b>Do this on claude.ai in a web browser (Chrome on your phone works) or in the Claude desktop app: the Claude phone app can’t change sharing. Do it on the Teo card page only, never on this app: this app holds your client list.</div>
+ <div><b>3. Test it</b>Open <a href="${esc(cardLink({name:'Sofia',stamps:4,lang:'en',visits:[]}))}" target="_blank" rel="noopener">a sample card</a> in a private browser window. If it shows the card, clients can see theirs too.</div>
+ <div><b>4. Tick the box</b>Card links then appear in your messages.<label class="tg" style="font-size:15px"><input type="checkbox" data-act="shareddone" ${S.cardsShared?'checked':''}>I made the card page public</label></div></div>`)}
+function howItWorks(){openSheet(`<div class="bh"><h2>How Teo fills your calendar</h2><button class="btn" data-act="close">Close</button></div>
+ ${card({name:'Sofia',stamps:S.welcome,visits:[{}]},{welcome:S.welcome>0,name:'Sofia'})}
+ <div class="steps3"><div><b>1. Head-start stamps</b>Every new client leaves with ${S.welcome} stamps already on her card, so the free set feels close.</div>
+ <div><b>2. Halfway reward</b>At stamp ${S.half} she gets ${esc(R('halfR','en'))}, so she doesn’t drift to the salon around the corner.</div>
+ <div><b>3. Infill reminder</b>Gels need an infill every ${S.iw} weeks. With no booking after ${S.rw}, Teo writes: “Your gels are ${S.rw} weeks old. Your usual Thursday at 4?”</div></div>
+ <h3 class="sec" style="font-size:17px">People who start ahead finish almost twice as often</h3>
+ <div class="cmp"><div><span>Normal card</span><span class="t"><i style="width:19%;background:#d9c3cc"></i></span><span>19%</span></div><div><span>Head start</span><span class="t"><i style="width:34%;background:var(--pink)"></i></span><span>34%</span></div></div>
+ <p class="small muted">Share of customers who completed their loyalty card. Nunes &amp; Drèze, 2006.</p>`)}
+function csv(){const rows=[['Name','Phone','Language','Stamps','Cards completed','Usual day','Usual time','Last visit','OK to message']];
+ for(const c of Object.values(clients).sort((a,b)=>a.name.localeCompare(b.name)))rows.push([c.name,c.phone,LANG[c.lang],c.stamps,c.cards||0,DAY[c.usualDay]||'',c.usualTime||'',lastVisit(c),c.consent!==false?'yes':'no']);
+ return rows.map(r=>r.map(v=>/[",\n]/.test(String(v))?'"'+String(v).replace(/"/g,'""')+'"':String(v)).join(',')).join('\n')}
+
+const sheet=$('sheet');
+function openSheet(h){$('sheetbox').innerHTML=h;sheet.classList.add('on');document.body.style.overflow='hidden';$('sheetbox').scrollTop=0}
+function closeSheet(){sheet.classList.remove('on');document.body.style.overflow='';sq=null;render()}
+sheet.addEventListener('click',e=>{if(e.target===sheet)closeSheet()});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&sheet.classList.contains('on'))closeSheet()});
+let tt,undoFn,toastQ,toastFn;
+function toast(t,u,act){$('toastt').textContent=t;undoFn=u;$('toastu').hidden=!u;const a=$('toasta'),bt=$('toastb');
+ a.hidden=true;bt.hidden=true;toastQ=null;toastFn=null;
+ if(act?.fn){bt.hidden=false;bt.textContent=act.label;toastFn=act.fn}else if(act){a.hidden=false;a.textContent=act.label;a.href=act.href;toastQ=act.q}
+ $('toast').classList.add('on');clearTimeout(tt);tt=setTimeout(()=>$('toast').classList.remove('on'),act?9000:5000)}
+$('toastu').onclick=()=>{undoFn?.();undoFn=null;$('toast').classList.remove('on')};
+$('toastb').onclick=()=>{const f=toastFn;toastFn=null;$('toast').classList.remove('on');f?.()};
+$('toasta').onclick=()=>{const it=toastQ&&itemFrom(toastQ);setTimeout(()=>{if(it)markDone(it,'sent')},400);$('toast').classList.remove('on')};
+function copy(text,msg){(navigator.clipboard?.writeText(text)||Promise.reject()).then(()=>toast(msg||'Copied'),()=>{openSheet(`<div class="bh"><h2>Copy this</h2><button class="btn" data-act="close">Close</button></div><textarea class="ta" rows="10" readonly>${esc(text)}</textarea><p class="small muted">Press and hold the text, then choose Select all and Copy.</p>`)})}
+
+let delArm=null;
+document.addEventListener('click',e=>{
+ const el=e.target.closest('[data-act]');if(!el)return;const a=el.dataset.act,id=el.dataset.id,c=clients[id];
+ if(!['wa','sqsend','testsent','shareddone','testlang'].includes(a))e.preventDefault();
+ if(a==='close')closeSheet();
+ if(a==='open')openClient(id);
+ if(a==='newClient')clientForm(null,{name:el.dataset.name||''});
+ if(a==='pickc'&&c){if(el.dataset.kind==='stamp'){flow.stamp={step:'confirm',id,undo:null};renderStamp()}else{flow.book={...newBook(),id,step:'day'};renderBook()}scrollTo(0,0)}
+ if(a==='pnew'){if(el.dataset.kind==='stamp')clientForm(null,{});else{flow.book={...newBook(),step:'name'};renderBook();scrollTo(0,0)}}
+ if(a==='fback'){const k=el.dataset.kind;if(k==='stamp')flow.stamp=newStamp();else{const f=flow.book;f.step=f.step==='time'?'day':'who';if(f.step==='who')flow.book=newBook()}render();scrollTo(0,0)}
+ if(a==='minus1'&&c)minusSheet(id,el.dataset.from||'profile');
+ if(a==='minusgo'&&c){removeStamp(id);if(el.dataset.from==='profile')openClient(id);else closeSheet()}
+ if(a==='minusno'){if(el.dataset.from==='profile'&&c)openClient(id);else closeSheet()}
+ if(a==='stampnow'&&c){const undo=visitNow(c,true);flow.stamp={step:'done',id,undo};renderStamp();scrollTo(0,0)}
+ if(a==='stampundo'&&flow.stamp.undo){flow.stamp.undo();flow.stamp={step:'confirm',id:flow.stamp.id,undo:null};renderStamp();toast('Stamp taken off')}
+ if(a==='hereb'&&bookings[id]){const b=bookings[id],cl=clients[b.clientId];if(cl){const undo=addVisit(cl,{d:b.date,t:b.time,s:b.service},b.id,true);flow.stamp={step:'done',id:cl.id,undo};go('stamp',true)}}
+ if(a==='bday'){flow.book.date=el.dataset.d;flow.book.step='time';renderBook();scrollTo(0,0)}
+ if(a==='btime'){const f=flow.book,cl=clients[f.id],t=el.dataset.t;if(cl&&f.date){if(taken(f.date,t)){toast('Someone just took that time');renderBook()}else{
+  const b={id:'b'+uid(),clientId:cl.id,name:cl.name,date:f.date,time:t,service:cl.gel?'Gel infill':'Gel manicure',status:'booked',confirm:S.on.confirm&&cl.consent!==false?'pending':null};
+  putB(b);if(cl.usualDay==null)putC({...clone(cl),usualDay:parse(f.date).getDay(),usualTime:t});f.bid=b.id;f.step='done';renderBook();scrollTo(0,0)}}}
+ if(a==='bkundo'&&bookings[flow.book.bid]){delB(flow.book.bid);flow.book={...newBook(),id:flow.book.id,step:'day'};renderBook();toast('Booking removed')}
+ if(a==='medit'){const t=$('m-edit'),b=$('m-text');if(t){t.hidden=!t.hidden;b.hidden=!t.hidden;if(!t.hidden)t.focus()}}
+ if(a==='edit'&&c)clientForm(c);
+ if(a==='del'&&c){if(delArm===id){delArm=null;const b=clone(c);delC(id);closeSheet();toast(`${first(c.name)} deleted`,()=>putC(b))}else{delArm=id;el.textContent='Tap again to delete';el.classList.add('hot')}}
+ if(a==='plus1'&&c){quickVisit(c);if(sheet.classList.contains('on'))openClient(id)}
+ if(a==='visitform'&&c)visitForm(c);
+ if(a==='art'&&c){const b=clone(c);putC({...clone(c),artRedeemed:true});if(sheet.classList.contains('on'))openClient(id);toast(`${cap(R('halfR','en'))} given to ${first(c.name)}`,()=>putC(b))}
+ if(a==='free'&&c){const b=clone(c);putC({...clone(c),cards:(c.cards||0)+1,stamps:S.every?S.welcome:0,artRedeemed:false});if(sheet.classList.contains('on'))openClient(id);toast(`${cap(R('final','en'))} given · new card started`,()=>putC(b))}
+ if(a==='book'&&c)bookUsual(c,el.dataset.date,el.dataset.time);
+ if(a==='bookfor'&&c)bookForm({clientId:id});
+ if(a==='booking'&&bookings[id])bookingSheet(bookings[id]);
+ if(a==='checkin'&&bookings[id]){const b=bookings[id],cl=clients[b.clientId];if(cl){addVisit(cl,{d:b.date,t:b.time,s:b.service},b.id);if(sheet.classList.contains('on'))closeSheet()}}
+ if(a==='signup'&&bookings[id]){const b=bookings[id];clientForm(null,{name:b.name,day:parse(b.date).getDay(),time:b.time,booking:b.id})}
+ if(a==='move'&&bookings[id])bookForm({bookingId:id});
+ if(a==='cancel'&&bookings[id]){const b=clone(bookings[id]);delB(id);closeSheet();toast('Booking removed',()=>putB(b))}
+ if(a==='slot')bookForm({date:el.dataset.date,time:el.dataset.time});
+ if(a==='day'){calDay=el.dataset.d;renderCal()}
+ if(a==='wk'){const n=Number(el.dataset.n);calDay=n===0?defDay():iso(addDays(parse(calDay||defDay()),7*n));if(n!==0&&!S.days.includes(parse(calDay).getDay()))calDay=weekOf(calDay)[0];renderCal()}
+ if(a==='filter'){filter=el.dataset.f;renderClients()}
+ if(a==='wa'){const it=itemFrom(el.dataset.q);setTimeout(()=>{if(it)markDone(it,'sent')},400)}
+ if(a==='copymsg'){const it=itemFrom(el.dataset.q);if(it)copy(compose(it.k,it.c,it.b),'Message copied')}
+ if(a==='cardpic'&&c)cardSheet(id);
+ if(a==='savepic'&&c)savePic(c);
+ if(a==='sharecard'&&c)shareCard(id,el.dataset.q);
+ if(a==='install')doInstall();
+ if(a==='backup')saveBackup();
+ if(a==='restore')$('restorefile')?.click();
+ if(a==='restorego')restoreGo();
+ if(a==='skip'){const it=itemFrom(el.dataset.q);if(it){markDone(it,'skipped');toast('Skipped')}}
+ if(a==='sendall')sendAllStart();
+ if(a==='sqsend'&&sq){const it=itemFrom(sq.ids[sq.i]);if(it)markDone(it,'sent');sq.i++;setTimeout(showSQ,500)}
+ if(a==='sqskip'&&sq){const it=itemFrom(sq.ids[sq.i]);if(it)markDone(it,'skipped');sq.i++;showSQ()}
+ if(a==='sqcopy'&&sq)copy($('sq-t').value,'Message copied');
+ if(a==='test')testSheet();
+ if(a==='testlang')setTimeout(()=>testSheet(el.value),0);
+ if(a==='testsent'&&!S.testDone){S.testDone=true;saveS(true)}
+ if(a==='howcards')howCards();
+ if(a==='shareddone'){S.cardsShared=el.checked;saveS(true);setTimeout(render,0)}
+ if(a==='howitworks')howItWorks();
+ if(a==='setupAll'){setupAll=!setupAll;renderHome()}
+ if(a==='hideSetup'){S.setupHidden=true;saveS(true);render()}
+ if(a==='resetTpl'){if(S.msgs[tk]){delete S.msgs[tk][tl]}saveS();tplSync()}
+ if(a==='copyurl')copy(location.href.split('#')[0],'Teo’s link copied.');
+ if(a==='csv')copy(csv(),'Client list copied. Paste it into Excel or Google Sheets.');
+ if(a==='clearSample'){Object.values(clients).filter(x=>x.sample).forEach(x=>delC(x.id));Object.values(bookings).filter(x=>x.sample).forEach(x=>delB(x.id));sel=null;toast('Sample clients removed. Teo is ready for your own.');render()}
+});
+document.addEventListener('input',e=>{const t=e.target;if(t.id==='pq-stamp'||t.id==='pq-book')fillPicker(t.id.slice(3))});$('clq').addEventListener('input',renderClients);
+$('sets').addEventListener('change',e=>{const el=e.target;
+ if(el.id==='tk'||el.id==='tl'){tk=$('tk').value;tl=$('tl').value;tplSync();return}
+ if(el.dataset.day!=null){S.days=[...$('sets').querySelectorAll('[data-day]:checked')].map(i=>Number(i.dataset.day));if(!S.days.length){S.days=[...DEF.days];el.checked=true}saveS();return}
+ const k=el.dataset.k;if(!k)return;let v=el.type==='checkbox'?el.checked:el.value;
+ if(['size','welcome','half','iw','rw','slot'].includes(k))v=Number(v)||DEF[k]||0;
+ if(k==='salonPhone'||k==='ownerPhone'){v=normPhone(v);el.value=v}
+ if(k==='cc')v=digits(v)||'357';
+ if(k==='cardUrl'&&!/^https:\/\//.test(v)){v=CARD_URL;el.value=v}
+ if(/^(halfR|final)\./.test(k)&&!String(v).trim()){v=DEF[k.split('.')[0]][k.split('.')[1]];el.value=v}
+ sv(k,v);
+ if(S.half>=S.size)S.half=S.size-1;if(S.welcome>=S.size)S.welcome=S.size-1;if(mins(S.close)<=mins(S.open))S.close=hm(mins(S.open)+S.slot);if(S.rw<S.iw)S.rw=S.iw;
+ saveS()});
+$('sets').addEventListener('input',e=>{if(e.target.id!=='tt')return;S.msgs[tk]=S.msgs[tk]||{};const v=e.target.value;if(!v.trim()||v===TPL[tk][tl])delete S.msgs[tk][tl];else S.msgs[tk][tl]=v;tplPrev();saveS()});
+addEventListener('hashchange',()=>{if(sheet.classList.contains('on')){sheet.classList.remove('on');document.body.style.overflow='';sq=null}
+ const v=view();if(!keepFlow){if(v==='stamp')flow.stamp=newStamp();if(v==='book')flow.book=newBook()}keepFlow=false;$('stampbox').dataset.key='';$('bookbox').dataset.key='';render();scrollTo(0,0)});
+
+/* ---------- install, backups ---------- */
+let deferredInstall=null,pendingRestore=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;render()});
+addEventListener('appinstalled',()=>{deferredInstall=null;S.installed=true;saveS(true);toast('Teo is installed. Open it from your home screen.');render()});
+function doInstall(){if(matchMedia('(display-mode: standalone)').matches){toast('Teo is already installed');return}
+ if(deferredInstall){const d=deferredInstall;deferredInstall=null;d.prompt();d.userChoice?.then(ch=>{if(ch?.outcome==='accepted'){S.installed=true;saveS(true)}render()}).catch(()=>{});return}
+ openSheet(`<div class="bh"><h2>Install Teo</h2><button class="btn" data-act="close">Close</button></div><ol class="picsteps" style="margin-top:0"><li><b>Open Teo in Chrome</b>This page, in the Chrome app.</li><li><b>Tap the three dots ⋮</b>At the top right of Chrome.</li><li><b>Tap “Install app”</b>On some phones it says “Add to Home screen”, then “Install”.</li></ol><p class="muted">Teo then has its own icon with your apps and opens full screen.</p>`)}
+function saveBackup(){const at=iso(today()),data=JSON.stringify({app:'teo',v:1,at:new Date().toISOString(),clients,bookings,settings:S}),nm=`Teo backup ${at}.json`,f=new File([data],nm,{type:'application/json'});
+ const done=()=>{S.lastBackup=at;saveS(true);render()};
+ try{if(navigator.canShare?.({files:[f]})){navigator.share({files:[f],title:'Teo backup'}).then(()=>{done();toast('Backup saved ✓')}).catch(e=>{if(e?.name!=='AbortError'){getDl().then(d=>d.save({filename:nm,data:f})).then(()=>{done();toast('Backup saved to Downloads ✓')})}});return}}catch(e){}
+ getDl().then(d=>d.save({filename:nm,data:f})).then(()=>{done();toast('Backup saved to Downloads ✓')})}
+document.addEventListener('change',e=>{if(e.target.id!=='restorefile')return;const file=e.target.files?.[0];e.target.value='';if(!file)return;
+ file.text().then(t=>{let d;try{d=JSON.parse(t)}catch(x){d=null}
+  if(!d||d.app!=='teo'||typeof d.clients!=='object'){toast('That file is not a Teo backup');return}
+  pendingRestore=d;const n=Object.keys(d.clients||{}).length;
+  openSheet(`<div class="bh"><h2>Restore a backup</h2><button class="btn" data-act="close">Close</button></div><p class="bigq" style="font-size:24px">Put back the backup from ${esc(String(d.at||'').slice(0,10))}?</p><p>It has <b>${n}</b> ${n===1?'client':'clients'}. Everything on this phone now is replaced by the backup.</p><div class="col"><button class="hugebtn" data-act="restorego">Yes, restore it</button><button class="hugebtn ghost" data-act="close">No</button></div>`)})});
+function restoreGo(){const d=pendingRestore;if(!d)return;pendingRestore=null;
+ clients=Object.fromEntries(Object.values(d.clients||{}).filter(c=>c&&c.id).map(c=>[c.id,normC(c)]));bookings=Object.fromEntries(Object.values(d.bookings||{}).filter(b=>b&&b.id).map(b=>[b.id,b]));S=normS(d.settings||{});
+ saveLocal();closeSheet();toast('Backup restored ✓')}
+
+/* ---------- start ---------- */
+const hot=window.claude?.hot;
+function setStatus(t){$('status').textContent=t}
+function start(d){setTimeout(getDl,0);
+ if(d){calDay=d.calDay||null;sel=d.sel||null;filter=d.filter||'all'}
+ let data=null;try{data=JSON.parse(localStorage.getItem(LS)||'null')}catch(e){data=null}
+ if(data&&data.app==='teo'){clients=Object.fromEntries(Object.values(data.clients||{}).filter(c=>c&&c.id).map(c=>[c.id,normC(c)]));bookings=Object.fromEntries(Object.values(data.bookings||{}).filter(b=>b&&b.id).map(b=>[b.id,b]));S=normS(data.settings||{})}
+ else{const{cs,bs}=sample();clients=Object.fromEntries(cs.map(c=>[c.id,c]));bookings=Object.fromEntries(bs.map(b=>[b.id,b]));saveLocal()}
+ mode='local';setStatus('Saved on this phone');render();
+ try{navigator.storage?.persist?.()}catch(e){}
+ if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+hot?.ready?hot.ready(start):start(hot?.data??{});
+}
+</script>
+</body>
+</html>

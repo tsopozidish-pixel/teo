@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Teo card</title>
+<link rel="icon" type="image/png" href="icons/icon-192.png"><meta name="theme-color" content="#6e1233">
+<meta name="claude:search" content="A client's loyalty card for Teo Nail Studio, opened from a personal link. It shows her stamps on a nail-shaped stamp card, how many visits until her next reward, her next appointment and a button to message the salon on WhatsApp. Pink wallet-style loyalty card page in English, Greek or Russian.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@900&family=Manrope:wght@500;700;800&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4d3de,#1f0d17);--ink:light-dark(#2b0d1c,#fbeaf1);--mute:light-dark(#7a4a60,#d1a6b8);--panel:light-dark(#fff7fa,#2c1420);--line:light-dark(#ebbccc,#4e2537);--wine:#6e1233;--pink:#e2578c;--art:#a77be6;--gold:#e3ae45}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,system-ui,sans-serif;overflow-x:clip}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{background:var(--wine);color:#fff;padding:14px 18px;display:flex;align-items:center;gap:10px}
+.top b{font:900 22px/1 Archivo,sans-serif;letter-spacing:.14em}.top span{font-size:14px;opacity:.85}
+main{max-width:480px;margin:0 auto;padding:22px 16px 48px}
+h1{font-size:clamp(30px,8vw,40px);line-height:1.05;margin:0 0 6px}
+#sub{margin:0 0 18px;font-size:17px;color:var(--mute)}
+#sub b{color:var(--ink)}
+.lcard{position:relative;background:#fbf6f8;color:#3a0a1f;border-radius:22px;padding:20px 20px 16px;box-shadow:0 22px 44px rgba(110,18,51,.28)}
+.lc-top{display:flex;justify-content:space-between;gap:10px}
+.lc-name{font:900 clamp(32px,9vw,42px)/1 Archivo,sans-serif;letter-spacing:.12em;color:#7a1239}
+.lc-sub,.lc-count,.lc-foot,.lc-lab{font:500 13px/1.3 "IBM Plex Mono",monospace;letter-spacing:.14em;color:#8b6a78}
+.lc-count b{color:#3a0a1f;font-weight:500}
+.lc-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px 8px;margin:18px 0 14px;justify-items:center}
+.slot{display:flex;flex-direction:column;align-items:center;gap:2px;width:100%}
+.slot svg{width:min(44px,100%);height:auto}
+.lc-lab{font-size:13px;height:16px;letter-spacing:.08em}
+.slot.art .lc-lab{color:var(--art)}.slot.free .lc-lab{color:#b7861f}
+.lc-foot{display:flex;justify-content:space-between;gap:8px}
+.slot.on svg{animation:pop .5s ease backwards}
+@keyframes pop{0%{transform:scale(.3)}70%{transform:scale(1.15)}100%{transform:scale(1)}}
+.info{display:grid;gap:10px;margin-top:20px}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:14px 16px}
+.box h2{font-size:14px;margin:0 0 4px;color:var(--mute);font-weight:700}
+.box p{margin:0;font-size:17px;font-weight:700}
+.rw{display:flex;gap:10px;align-items:center;margin-top:6px;font-weight:600}
+.rw i{width:12px;height:16px;border-radius:50% 50% 3px 3px/65% 65% 3px 3px;flex:none}
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;min-height:54px;border-radius:999px;background:var(--wine);color:#fff;font-weight:800;font-size:17px;text-decoration:none;margin-top:6px}
+.btn:focus-visible{outline:3px solid var(--pink);outline-offset:3px}
+.small{font-size:14px;color:var(--mute)}
+.tag{display:inline-block;background:var(--gold);color:#2b0d1c;font-weight:800;font-size:13px;border-radius:999px;padding:3px 10px;margin-bottom:10px}
+</style>
+<div class="top"><b>TEO</b><span id="tsub">Nail Studio · loyalty card</span></div>
+<main>
+ <div id="example" class="tag" hidden>Example card</div>
+ <h1 id="hi">Your Teo card</h1>
+ <p id="sub"></p>
+ <div id="card"></div>
+ <div class="info" id="info"></div>
+</main>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LOC={en:'en-GB',el:'el-GR',ru:'ru-RU'};
+const T={
+ en:{sub:'Nail Studio · loyalty card',hi:'Hi {name}!',ex:'Example card',left1:'<b>1 more stamp</b> until your {r}.',left:'<b>{n} more stamps</b> until your {r}.',ready:'Your <b>{r}</b> is waiting at your next visit!',next:'Your next visit',rewards:'Your rewards',at:'Stamp {n}',msg:'Message Teo on WhatsApp',hello:"Hi Teo! It's {name}, I'd like to book.",keep:'Keep your card on your phone',ios:'iPhone: tap Share, then “Add to Home Screen”.',and:'Android: tap ⋮, then “Add to Home screen”.',fresh:'Your card updates after every visit. Open the newest link Teo sends you.',done:'Cards completed: {n}',welcome:'{n} welcome stamps are already on your card.'},
+ el:{sub:'Nail Studio · κάρτα επιβράβευσης',hi:'Γεια σου {name}!',ex:'Παράδειγμα κάρτας',left1:'<b>Ακόμα 1 σφραγίδα</b> για {r}.',left:'<b>Ακόμα {n} σφραγίδες</b> για {r}.',ready:'Σε περιμένει <b>{r}</b> στην επόμενη επίσκεψη!',next:'Το επόμενο ραντεβού σου',rewards:'Τα δώρα σου',at:'Σφραγίδα {n}',msg:'Μήνυμα στο Teo στο WhatsApp',hello:'Γεια σας! Είμαι η {name}, θα ήθελα να κλείσω ραντεβού.',keep:'Κράτα την κάρτα στο κινητό σου',ios:'iPhone: πάτα Κοινοποίηση και μετά «Προσθήκη στην οθόνη Αφετηρίας».',and:'Android: πάτα ⋮ και μετά «Προσθήκη στην αρχική οθόνη».',fresh:'Η κάρτα σου ενημερώνεται μετά από κάθε επίσκεψη. Άνοιγε τον πιο πρόσφατο σύνδεσμο που σου στέλνει το Teo.',done:'Ολοκληρωμένες κάρτες: {n}',welcome:'Η κάρτα σου έχει ήδη {n} δώρο σφραγίδες.'},
+ ru:{sub:'Nail Studio · карта лояльности',hi:'Здравствуйте, {name}!',ex:'Пример карты',left1:'<b>Ещё 1 штамп</b> — и {r}.',left:'<b>Ещё {n} {w}</b> — и {r}.',ready:'В следующий визит вас ждёт <b>{r}</b>!',next:'Ваш следующий визит',rewards:'Ваши подарки',at:'Штамп {n}',msg:'Написать Teo в WhatsApp',hello:'Здравствуйте! Это {name}, хочу записаться.',keep:'Сохраните карту на телефоне',ios:'iPhone: нажмите «Поделиться», затем «На экран „Домой“».',and:'Android: нажмите ⋮, затем «Добавить на главный экран».',fresh:'Карта обновляется после каждого визита. Открывайте самую новую ссылку от Teo.',done:'Заполненных карт: {n}',welcome:'На вашей карте уже {n} штампа в подарок.'}
+};
+const ruW=n=>{const a=n%10,b=n%100;return a===1&&b!==11?'штамп':a>=2&&a<=4&&(b<10||b>=20)?'штампа':'штампов'};
+const DEMO={v:1,n:'Sofia',s:4,z:10,h:5,a:0,l:'en',r1:'free nail art',r2:'free set',w:'',b:'',c:0};
+const DR={en:['free nail art','free set'],el:['δωρεάν nail art','δωρεάν σετ'],ru:['нейл-арт в подарок','сет в подарок']};
+function un36(s){let n=0n;for(const ch of s){const i=parseInt(ch,36);if(Number.isNaN(i))throw 0;n=n*36n+BigInt(i)}const o=[];while(n>1n){o.unshift(Number(n&255n));n>>=8n}return new TextDecoder().decode(new Uint8Array(o))}
+function read(){
+ const h=location.hash.slice(1).toLowerCase();
+ if(/^t2-[0-9a-z]+$/.test(h)){try{const f=un36(h.slice(3)).split('~');const l=DR[f[5]]?f[5]:'en';const b=f[7]||'';
+  return {n:f[0],s:+f[1],z:+f[2],h:+f[3],a:+f[4],l,w:f[6]||'',b:/^\d{12}$/.test(b)?`${b.slice(0,4)}-${b.slice(4,6)}-${b.slice(6,8)} ${b.slice(8,10)}:${b.slice(10,12)}`:'',c:+f[8]||0,r1:f[9]||DR[l][0],r2:f[10]||DR[l][1]}}catch(e){return null}}
+ if(!/^t1-[0-9a-f]+$/.test(h))return null;
+ try{const hex=h.slice(3);const bytes=new Uint8Array(hex.match(/../g).map(x=>parseInt(x,16)));const p=JSON.parse(new TextDecoder().decode(bytes));return p&&typeof p==='object'?p:null}catch(e){return null}
+}
+const NAIL='M12 1C17.5 4.5 21.5 12 21.5 19.5V27Q21.5 31 17.5 31H6.5Q2.5 31 2.5 27V19.5C2.5 12 6.5 4.5 12 1Z';
+const nail=(f,s)=>`<svg viewBox="0 0 24 32" aria-hidden="true"><path d="${NAIL}" fill="${f}" stroke="${s}" stroke-width="1"/>${f!=='#ffffff'?'<path d="M8 6Q10 3.5 13 4" stroke="rgba(255,255,255,.55)" stroke-width="2" fill="none" stroke-linecap="round"/>':''}</svg>`;
+function draw(){
+ const got=read(),p={...DEMO,...(got||{})},L=T[p.l]?p.l:'en',t=T[L];
+ const size=Math.min(Math.max(Number(p.z)||10,4),16),half=Math.min(Math.max(Number(p.h)||5,1),size),n=Math.min(Math.max(Number(p.s)||0,0),size);
+ const name=String(p.n||'').slice(0,40),r1=String(p.r1||DEMO.r1).slice(0,60),r2=String(p.r2||DEMO.r2).slice(0,60);
+ document.documentElement.lang=L;$('tsub').textContent=t.sub;$('example').hidden=!!got;$('example').textContent=t.ex;
+ $('hi').textContent=name?t.hi.replace('{name}',name):'Teo';
+ let sub;
+ if(n>=size)sub=t.ready.replace('{r}',esc(r2));
+ else if(n>=half&&!Number(p.a))sub=t.ready.replace('{r}',esc(r1));
+ else{const target=n<half?half:size,left=target-n,r=n<half?r1:r2;sub=(left===1?t.left1:t.left).replace('{n}',left).replace('{w}',ruW(left)).replace('{r}',esc(r))}
+ $('sub').innerHTML=sub;
+ let g='';for(let i=1;i<=size;i++){const on=i<=n,art=i===half,fr=i===size;g+=`<div class="slot${art?' art':''}${fr?' free':''}${on?' on':''}" style="animation-delay:${i*60}ms">${nail(on?(art?'#a77be6':'#e2578c'):'#ffffff',on?'none':'#e6d6dd')}<span class="lc-lab">${art?'ART':fr?'FREE':''}</span></div>`}
+ $('card').innerHTML=`<div class="lcard"><div class="lc-top"><div><div class="lc-name">TEO</div><div class="lc-sub">NAIL STUDIO</div></div><div class="lc-count">STAMPS <b>${n}/${size}</b></div></div><div class="lc-grid">${g}</div><div class="lc-foot"><span>${size}th set free</span><span>${esc(name)}</span></div></div>`;
+ let info='';
+ const b=String(p.b||'');const m=b.match(/^(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2})$/);
+ if(m){const d=new Date(+m[1],+m[2]-1,+m[3],+m[4],+m[5]);const ds=new Intl.DateTimeFormat(LOC[L],{weekday:'long',day:'numeric',month:'long'}).format(d);info+=`<div class="box"><h2>${t.next}</h2><p>${esc(ds)}, ${m[4]}:${m[5]}</p></div>`}
+ info+=`<div class="box"><h2>${t.rewards}</h2><div class="rw"><i style="background:var(--art)"></i>${t.at.replace('{n}',half)} · ${esc(r1)}</div><div class="rw"><i style="background:var(--gold)"></i>${t.at.replace('{n}',size)} · ${esc(r2)}</div>${Number(p.c)>0?`<div class="rw small">${t.done.replace('{n}',Number(p.c))}</div>`:''}</div>`;
+ const w=String(p.w||'').replace(/\D/g,'');
+ if(w.length>=8&&w.length<=15)info+=`<a class="btn" href="https://wa.me/${w}?text=${encodeURIComponent(t.hello.replace('{name}',name))}" target="_blank" rel="noopener">${t.msg}</a>`;
+ info+=`<div class="box"><h2>${t.keep}</h2><p class="small" style="font-weight:500">${t.ios}<br>${t.and}</p></div><p class="small">${t.fresh}</p>`;
+ $('info').innerHTML=info;
+}
+addEventListener('hashchange',draw);draw();
+}
+</script>
+</body>
+</html>
